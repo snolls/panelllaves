@@ -108,6 +108,13 @@
         </div>
 
         <div class="toolbar-right">
+          <button class="btn-toolbar-pin" id="btnOpenChangePinHeader" title="Cambiar mi clave PIN personal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Cambiar mi PIN</span>
+          </button>
           <div class="search-input-wrapper">
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8"></circle>
@@ -463,11 +470,23 @@
           </div>
         </div>
 
-        <!-- PASO 2: FIRMA -->
+        <!-- PASO 2: CODIGO PIN -->
         <div class="step-card mt-3">
           <div class="step-label-row">
             <label class="step-label">
               <span class="step-number">2</span>
+              <span>Tu código PIN personal (defecto: 1234):</span>
+            </label>
+            <button type="button" class="btn-link-action" id="btnOpenChangePinBorrow">¿Cambiar mi PIN?</button>
+          </div>
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="friendly-input" id="borrowInputPin" placeholder="Introduce tu PIN (defecto: 1234)">
+        </div>
+
+        <!-- PASO 3: FIRMA -->
+        <div class="step-card mt-3">
+          <div class="step-label-row">
+            <label class="step-label">
+              <span class="step-number">3</span>
               <span>Tu firma digital de conformidad:</span>
             </label>
             <button type="button" class="btn-clear-canvas" id="btnClearBorrowSig">Limpiar trazo</button>
@@ -536,6 +555,16 @@
               <span class="summary-val timer-badge" id="returnElapsed">-</span>
             </div>
           </div>
+        </div>
+
+        <div class="step-card mt-3">
+          <div class="step-label-row">
+            <label class="step-label">
+              <span>Código PIN de verificación (defecto: 1234):</span>
+            </label>
+            <button type="button" class="btn-link-action" id="btnOpenChangePinReturn">¿Cambiar mi PIN?</button>
+          </div>
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="friendly-input" id="returnInputPin" placeholder="Introduce tu PIN personal (defecto 1234)">
         </div>
 
         <div class="step-card mt-3">
@@ -692,6 +721,62 @@
       <div class="modal-bottom-actions">
         <button type="button" class="btn-dialog-cancel" id="btnCancelAdminUser">Cancelar</button>
         <button type="button" class="btn-dialog-primary" id="btnSaveAdminUser">Guardar Supervisor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CAMBIAR PIN DE COMPAÑERO / TECNICO -->
+  <div class="modal-overlay hidden" id="modalChangePin">
+    <div class="modal-window modal-sm">
+      <div class="modal-top">
+        <div class="modal-key-banner">
+          <div class="modal-key-icon-box" style="background: rgba(168, 85, 247, 0.15); color: #C084FC; border-color: rgba(168, 85, 247, 0.3);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="modal-badge-info" style="color: #C084FC;">SEGURIDAD Y ACCESO</div>
+            <h2>Modificar Código PIN</h2>
+            <div class="modal-subtitle-row">
+              <span class="loc-text">Personaliza tu clave de acceso (defecto: 1234)</span>
+            </div>
+          </div>
+        </div>
+        <button class="modal-close-icon" id="btnCloseChangePinModal">&times;</button>
+      </div>
+
+      <div class="modal-content-scroll">
+        <div class="form-field">
+          <label>Selecciona tu Nombre de Compañero:</label>
+          <select class="friendly-input" id="changePinWorkerSelect" style="cursor: pointer;">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <div class="form-field mt-2">
+          <label>PIN Actual (por defecto 1234):</label>
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="friendly-input" id="changePinCurrent" placeholder="Introduce tu PIN actual">
+        </div>
+
+        <div class="form-field mt-2">
+          <label>Nuevo Código PIN (mín. 4 dígitos):</label>
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="friendly-input" id="changePinNew" placeholder="Introduce tu nuevo PIN">
+        </div>
+
+        <div class="form-field mt-2">
+          <label>Confirmar Nuevo PIN:</label>
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="friendly-input" id="changePinConfirm" placeholder="Repite tu nuevo PIN">
+        </div>
+      </div>
+
+      <div class="modal-bottom-actions">
+        <button type="button" class="btn-dialog-cancel" id="btnCancelChangePin">Cancelar</button>
+        <button type="button" class="btn-dialog-primary" id="btnSaveChangePin" style="flex: 2; background: linear-gradient(135deg, #8B5CF6, #6D28D9);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:18px;height:18px;margin-right:6px;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>Guardar Nuevo PIN</span>
+        </button>
       </div>
     </div>
   </div>

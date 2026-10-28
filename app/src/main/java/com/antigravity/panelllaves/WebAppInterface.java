@@ -523,6 +523,108 @@ public class WebAppInterface {
     }
 
     @JavascriptInterface
+    public String updateWorkerPin(int workerId, String oldPin, String newPin) {
+        JSONObject res = new JSONObject();
+        try {
+            if (newPin == null || newPin.trim().length() < 4) {
+                res.put("success", false);
+                res.put("message", "El nuevo PIN debe tener al menos 4 dígitos");
+                return res.toString();
+            }
+            SQLiteDatabase db = dbHelper.getWritableDatabase();
+            Cursor c = db.rawQuery("SELECT pin FROM workers WHERE id = ?", new String[]{String.valueOf(workerId)});
+            if (!c.moveToFirst()) {
+                c.close();
+                res.put("success", false);
+                res.put("message", "Compañero no encontrado");
+                return res.toString();
+            }
+            String currentPin = c.getString(0);
+            if (currentPin == null || currentPin.isEmpty()) currentPin = "1234";
+            c.close();
+
+            if (oldPin == null || !oldPin.trim().equals(currentPin)) {
+                res.put("success", false);
+                res.put("message", "El PIN actual introducido no es correcto");
+                return res.toString();
+            }
+
+            ContentValues cv = new ContentValues();
+            cv.put("pin", newPin.trim());
+            int rows = db.update("workers", cv, "id = ?", new String[]{String.valueOf(workerId)});
+            res.put("success", rows > 0);
+            res.put("message", rows > 0 ? "Código PIN actualizado correctamente" : "Error al actualizar PIN");
+        } catch (Exception e) {
+            try {
+                res.put("success", false);
+                res.put("message", e.getMessage());
+            } catch (Exception ignored) {}
+        }
+        return res.toString();
+    }
+
+    @JavascriptInterface
+    public String adminSetWorkerPin(int workerId, String newPin) {
+        JSONObject res = new JSONObject();
+        try {
+            if (newPin == null || newPin.trim().length() < 4) {
+                res.put("success", false);
+                res.put("message", "El PIN debe tener al menos 4 dígitos");
+                return res.toString();
+            }
+            SQLiteDatabase db = dbHelper.getWritableDatabase();
+            ContentValues cv = new ContentValues();
+            cv.put("pin", newPin.trim());
+            int rows = db.update("workers", cv, "id = ?", new String[]{String.valueOf(workerId)});
+            res.put("success", rows > 0);
+            res.put("message", rows > 0 ? "PIN de compañero actualizado" : "Error al actualizar");
+        } catch (Exception e) {
+            try {
+                res.put("success", false);
+                res.put("message", e.getMessage());
+            } catch (Exception ignored) {}
+        }
+        return res.toString();
+    }
+
+    @JavascriptInterface
+    public boolean verifyWorkerPin(int workerId, String pin) {
+        if (pin == null) return false;
+        String cleanPin = pin.trim();
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        boolean valid = false;
+        try {
+            Cursor c = db.rawQuery("SELECT pin FROM workers WHERE id = ?", new String[]{String.valueOf(workerId)});
+            if (c.moveToFirst()) {
+                String savedPin = c.getString(0);
+                if (savedPin == null || savedPin.isEmpty()) savedPin = "1234";
+                valid = savedPin.equals(cleanPin);
+            }
+            c.close();
+        } catch (Exception ignored) {}
+        return valid;
+    }
+
+    @JavascriptInterface
+    public boolean verifyWorkerNamePin(String name, String pin) {
+        if (name == null || pin == null) return false;
+        String cleanName = name.trim();
+        String cleanPin = pin.trim();
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        boolean valid = false;
+        try {
+            Cursor c = db.rawQuery("SELECT pin FROM workers WHERE LOWER(name) = LOWER(?) AND is_active = 1", new String[]{cleanName});
+            if (c.moveToFirst()) {
+                String savedPin = c.getString(0);
+                if (savedPin == null || savedPin.isEmpty()) savedPin = "1234";
+                valid = savedPin.equals(cleanPin);
+            }
+            c.close();
+        } catch (Exception ignored) {}
+        return valid;
+    }
+
+    @JavascriptInterface
     public String deleteMovement(long movementId) {
         JSONObject res = new JSONObject();
         try {

@@ -124,7 +124,7 @@ function loadWorkers() {
       workers = JSON.parse(json);
     } else {
       const local = localStorage.getItem('mock_workers');
-      if (local && JSON.parse(local).some(w => w.name === 'José Alejandro Perea García')) {
+      if (local && JSON.parse(local).some(w => w.name === 'José Alejandro Perea García' && w.pin)) {
         workers = JSON.parse(local);
       } else {
         workers = getInitialMockWorkers();
@@ -136,6 +136,7 @@ function loadWorkers() {
     workers = [];
   }
   renderAdminWorkers();
+  populateChangePinWorkerSelect();
 }
 
 function loadMovements() {
@@ -454,6 +455,8 @@ window.openBorrowModal = function(keyId) {
 
   document.getElementById('borrowInputName').value = '';
   document.getElementById('borrowInputDept').value = '';
+  const pinInput = document.getElementById('borrowInputPin');
+  if (pinInput) pinInput.value = '';
 
   // Render quick chips for workers
   const chipsContainer = document.getElementById('quickWorkersBorrow');
@@ -477,6 +480,12 @@ window.selectQuickWorker = function(name, dept) {
     if (c.textContent.includes(name)) c.classList.add('selected');
     else c.classList.remove('selected');
   });
+
+  const pinInput = document.getElementById('borrowInputPin');
+  if (pinInput) {
+    pinInput.value = '';
+    pinInput.focus();
+  }
 };
 
 function confirmBorrow() {
@@ -485,11 +494,43 @@ function confirmBorrow() {
   const name = document.getElementById('borrowInputName').value.trim();
   const dept = document.getElementById('borrowInputDept').value.trim();
   const reason = 'Custodia autorizada';
+  const pin = document.getElementById('borrowInputPin')?.value.trim() || '';
 
   if (!name) {
     showToast('Por favor, indica tu nombre o toca tu ficha rápida', true);
     document.getElementById('borrowInputName').focus();
     return;
+  }
+
+  // Validate personal PIN (default 1234)
+  const worker = workers.find(w => w.name.trim().toLowerCase() === name.toLowerCase());
+  if (worker) {
+    const expectedPin = worker.pin || '1234';
+    if (!pin) {
+      showToast('Por favor, introduce tu código PIN personal (defecto: 1234)', true);
+      document.getElementById('borrowInputPin')?.focus();
+      return;
+    }
+    if (hasBridge()) {
+      const valid = window.AndroidBridge.verifyWorkerNamePin(name, pin);
+      if (!valid) {
+        showToast('Código PIN incorrecto para ' + name, true);
+        document.getElementById('borrowInputPin')?.focus();
+        return;
+      }
+    } else {
+      if (pin !== expectedPin) {
+        showToast('Código PIN incorrecto para ' + name, true);
+        document.getElementById('borrowInputPin')?.focus();
+        return;
+      }
+    }
+  } else {
+    if (!pin || pin.length < 4) {
+      showToast('Por favor, define un código PIN de al menos 4 dígitos', true);
+      document.getElementById('borrowInputPin')?.focus();
+      return;
+    }
   }
 
   if (!hasBorrowSig) {
@@ -563,6 +604,8 @@ window.openReturnModal = function(keyId) {
   document.getElementById('returnElapsed').textContent = getElapsedString(selectedKey.current_borrow_time);
 
   document.getElementById('returnInputNotes').value = '';
+  const pinInput = document.getElementById('returnInputPin');
+  if (pinInput) pinInput.value = '';
   clearReturnSignature();
 
   document.getElementById('modalReturn').classList.remove('hidden');
@@ -570,6 +613,35 @@ window.openReturnModal = function(keyId) {
 
 function confirmReturn() {
   if (!selectedKey) return;
+
+  const pin = document.getElementById('returnInputPin')?.value.trim() || '';
+  if (!pin) {
+    showToast('Por favor, introduce tu PIN personal para confirmar la entrega (defecto: 1234)', true);
+    document.getElementById('returnInputPin')?.focus();
+    return;
+  }
+
+  // Validate entered PIN against borrower or active workers
+  const borrowerName = selectedKey.current_borrower_name || '';
+  const borrowerWorker = workers.find(w => w.name.trim().toLowerCase() === borrowerName.trim().toLowerCase());
+  let pinValid = false;
+  if (borrowerWorker) {
+    const expected = borrowerWorker.pin || '1234';
+    pinValid = (pin === expected);
+  }
+  if (!pinValid && hasBridge()) {
+    pinValid = window.AndroidBridge.verifyWorkerNamePin(borrowerName, pin);
+  }
+  // Also valid if colleague returned on behalf with their own valid PIN
+  if (!pinValid) {
+    pinValid = workers.some(w => (w.pin || '1234') === pin);
+  }
+
+  if (!pinValid) {
+    showToast('Código PIN incorrecto para confirmar la entrega', true);
+    document.getElementById('returnInputPin')?.focus();
+    return;
+  }
 
   if (!hasReturnSig) {
     showToast('Por favor, estampa tu firma en pantalla para confirmar la entrega', true);
@@ -1016,9 +1088,10 @@ function renderAdminWorkers() {
     <div class="admin-record-card">
       <div class="record-main">
         <h4>${escapeHtml(w.name)}</h4>
-        <p>${escapeHtml(w.department || 'Sin Dpto.')} • ${escapeHtml(w.dni || 'Sin DNI')}</p>
+        <p>${escapeHtml(w.department || 'Sin Dpto.')} • PIN: <strong style="color:#C084FC;">${escapeHtml(w.pin || '1234')}</strong></p>
       </div>
       <div class="record-actions">
+        <button class="btn-action-outline" style="border-color: rgba(168,85,247,0.4); color: #C084FC;" onclick="openChangePinModal(${w.id})">Cambiar PIN</button>
         <button class="btn-action-outline btn-action-delete" onclick="deleteWorker(${w.id})">Eliminar</button>
       </div>
     </div>
@@ -1292,6 +1365,96 @@ function initNavigation() {
 }
 
 /* ========================================================
+   WORKER PIN CHANGE FUNCTIONS
+   ======================================================== */
+function populateChangePinWorkerSelect() {
+  const sel = document.getElementById('changePinWorkerSelect');
+  if (!sel) return;
+  sel.innerHTML = workers.map(w => `
+    <option value="${w.id}">${escapeHtml(w.name)} (${escapeHtml(w.department || 'Técnico')})</option>
+  `).join('');
+}
+
+window.openChangePinModal = function(workerId = null) {
+  vibrate(20);
+  populateChangePinWorkerSelect();
+  const sel = document.getElementById('changePinWorkerSelect');
+  if (sel) {
+    if (workerId) sel.value = String(workerId);
+    else if (selectedKey && selectedKey.current_borrower_name) {
+      const w = workers.find(item => item.name.toLowerCase() === selectedKey.current_borrower_name.toLowerCase());
+      if (w) sel.value = String(w.id);
+    } else {
+      const borrowName = document.getElementById('borrowInputName')?.value.trim();
+      if (borrowName) {
+        const w = workers.find(item => item.name.toLowerCase() === borrowName.toLowerCase());
+        if (w) sel.value = String(w.id);
+      }
+    }
+  }
+  document.getElementById('changePinCurrent').value = '';
+  document.getElementById('changePinNew').value = '';
+  document.getElementById('changePinConfirm').value = '';
+  document.getElementById('modalChangePin')?.classList.remove('hidden');
+};
+
+function saveChangePin() {
+  const sel = document.getElementById('changePinWorkerSelect');
+  const workerId = parseInt(sel?.value);
+  const currentPin = document.getElementById('changePinCurrent').value.trim();
+  const newPin = document.getElementById('changePinNew').value.trim();
+  const confirmPin = document.getElementById('changePinConfirm').value.trim();
+
+  const worker = workers.find(w => w.id === workerId);
+  if (!worker) {
+    showToast('Selecciona un usuario válido', true);
+    return;
+  }
+
+  if (!currentPin) {
+    showToast('Introduce tu PIN actual (por defecto 1234)', true);
+    document.getElementById('changePinCurrent').focus();
+    return;
+  }
+
+  const expectedPin = worker.pin || '1234';
+  if (currentPin !== expectedPin) {
+    showToast('El PIN actual introducido no es correcto', true);
+    document.getElementById('changePinCurrent').focus();
+    return;
+  }
+
+  if (!newPin || newPin.length < 4) {
+    showToast('El nuevo PIN debe tener al menos 4 dígitos numéricos', true);
+    document.getElementById('changePinNew').focus();
+    return;
+  }
+
+  if (newPin !== confirmPin) {
+    showToast('Los campos de nuevo PIN no coinciden entre sí', true);
+    document.getElementById('changePinConfirm').focus();
+    return;
+  }
+
+  if (hasBridge()) {
+    const resStr = window.AndroidBridge.updateWorkerPin(workerId, currentPin, newPin);
+    const res = JSON.parse(resStr);
+    if (!res.success) {
+      showToast(res.message || 'Error al actualizar el PIN', true);
+      return;
+    }
+  } else {
+    worker.pin = newPin;
+    localStorage.setItem('mock_workers', JSON.stringify(workers));
+  }
+
+  vibrate(40);
+  showToast(`¡Código PIN de ${worker.name} actualizado con éxito!`);
+  document.getElementById('modalChangePin')?.classList.add('hidden');
+  loadWorkers();
+}
+
+/* ========================================================
    MODALS EVENT LISTENERS
    ======================================================== */
 function initModals() {
@@ -1550,6 +1713,26 @@ function initModals() {
       renderAdminUsers();
     }
   });
+
+  // Change Worker PIN Modal listeners
+  document.getElementById('btnOpenChangePinHeader')?.addEventListener('click', () => openChangePinModal());
+  document.getElementById('btnOpenChangePinBorrow')?.addEventListener('click', () => {
+    const borrowName = document.getElementById('borrowInputName')?.value.trim();
+    const w = workers.find(item => item.name.toLowerCase() === borrowName?.toLowerCase());
+    openChangePinModal(w ? w.id : null);
+  });
+  document.getElementById('btnOpenChangePinReturn')?.addEventListener('click', () => {
+    const retName = selectedKey?.current_borrower_name;
+    const w = workers.find(item => item.name.toLowerCase() === retName?.toLowerCase());
+    openChangePinModal(w ? w.id : null);
+  });
+  document.getElementById('btnCloseChangePinModal')?.addEventListener('click', () => {
+    document.getElementById('modalChangePin')?.classList.add('hidden');
+  });
+  document.getElementById('btnCancelChangePin')?.addEventListener('click', () => {
+    document.getElementById('modalChangePin')?.classList.add('hidden');
+  });
+  document.getElementById('btnSaveChangePin')?.addEventListener('click', saveChangePin);
 }
 
 let confirmDialogResolver = null;
@@ -1667,39 +1850,39 @@ function getInitialMockKeys() {
 function getInitialMockWorkers() {
   const dept = 'Técnico Informático';
   return [
-    { id: 1, name: 'José Alejandro Perea García', dni: '', department: dept, is_active: 1 },
-    { id: 2, name: 'Alejandro Pérez Soto', dni: '', department: dept, is_active: 1 },
-    { id: 3, name: 'Manuel Gonzalez Murcia', dni: '', department: dept, is_active: 1 },
-    { id: 4, name: 'Antonio José Caba Romero', dni: '', department: dept, is_active: 1 },
-    { id: 5, name: 'Andrés Galiano Sánchez', dni: '', department: dept, is_active: 1 },
-    { id: 6, name: 'Juan Pedro Zapata Amador', dni: '', department: dept, is_active: 1 },
-    { id: 7, name: 'Manuel Gil Navas', dni: '', department: dept, is_active: 1 },
-    { id: 8, name: 'Abraham Cartes Moya', dni: '', department: dept, is_active: 1 },
-    { id: 9, name: 'Sergio Marchal Tello', dni: '', department: dept, is_active: 1 },
-    { id: 10, name: 'Francisco Ruedas Torvisco', dni: '', department: dept, is_active: 1 },
-    { id: 11, name: 'Pablo Alvarez Zambruno', dni: '', department: dept, is_active: 1 },
-    { id: 12, name: 'Miguel Jorge Toledo Rengel', dni: '', department: dept, is_active: 1 },
-    { id: 13, name: 'Damián Ditaranto Davila', dni: '', department: dept, is_active: 1 },
-    { id: 14, name: 'Enrique Velazquez Rubio', dni: '', department: dept, is_active: 1 },
-    { id: 15, name: 'Alejandro Cuesta Gomez', dni: '', department: dept, is_active: 1 },
-    { id: 16, name: 'Juan Manuel Roman Mateo', dni: '', department: dept, is_active: 1 },
-    { id: 17, name: 'Rafael Ayuso Molina', dni: '', department: dept, is_active: 1 },
-    { id: 18, name: 'Francisco de Borja Barrero Ramos', dni: '', department: dept, is_active: 1 },
-    { id: 19, name: 'Jose Lora Vela', dni: '', department: dept, is_active: 1 },
-    { id: 20, name: 'Victoria Luisa Abril Gonzalez', dni: '', department: dept, is_active: 1 },
-    { id: 21, name: 'Carlos Sanchez Rodriguez', dni: '', department: dept, is_active: 1 },
-    { id: 22, name: 'Daniel Gamboa Garcia', dni: '', department: dept, is_active: 1 },
-    { id: 23, name: 'Claudia Cabello Vargas', dni: '', department: dept, is_active: 1 },
-    { id: 24, name: 'Antonio Gomez Camarena', dni: '', department: dept, is_active: 1 },
-    { id: 25, name: 'Pablo Escalante Sanchez', dni: '', department: dept, is_active: 1 },
-    { id: 26, name: 'Antonio Bueno Jimeno', dni: '', department: dept, is_active: 1 },
-    { id: 27, name: 'Alberto Velazquez Muñoz', dni: '', department: dept, is_active: 1 },
-    { id: 28, name: 'Juan Jose Garcia Martinez', dni: '', department: dept, is_active: 1 },
-    { id: 29, name: 'Sergio Valdés Morales', dni: '', department: dept, is_active: 1 },
-    { id: 30, name: 'Jose Alfonso Panadero Estudillo', dni: '', department: dept, is_active: 1 },
-    { id: 31, name: 'Francisco Javier Pariente Budia', dni: '', department: dept, is_active: 1 },
-    { id: 32, name: 'Mamiko Ito', dni: '', department: dept, is_active: 1 },
-    { id: 33, name: 'Jorge Rodríguez Rivas', dni: '', department: dept, is_active: 1 }
+    { id: 1, name: 'José Alejandro Perea García', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 2, name: 'Alejandro Pérez Soto', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 3, name: 'Manuel Gonzalez Murcia', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 4, name: 'Antonio José Caba Romero', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 5, name: 'Andrés Galiano Sánchez', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 6, name: 'Juan Pedro Zapata Amador', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 7, name: 'Manuel Gil Navas', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 8, name: 'Abraham Cartes Moya', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 9, name: 'Sergio Marchal Tello', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 10, name: 'Francisco Ruedas Torvisco', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 11, name: 'Pablo Alvarez Zambruno', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 12, name: 'Miguel Jorge Toledo Rengel', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 13, name: 'Damián Ditaranto Davila', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 14, name: 'Enrique Velazquez Rubio', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 15, name: 'Alejandro Cuesta Gomez', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 16, name: 'Juan Manuel Roman Mateo', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 17, name: 'Rafael Ayuso Molina', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 18, name: 'Francisco de Borja Barrero Ramos', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 19, name: 'Jose Lora Vela', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 20, name: 'Victoria Luisa Abril Gonzalez', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 21, name: 'Carlos Sanchez Rodriguez', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 22, name: 'Daniel Gamboa Garcia', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 23, name: 'Claudia Cabello Vargas', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 24, name: 'Antonio Gomez Camarena', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 25, name: 'Pablo Escalante Sanchez', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 26, name: 'Antonio Bueno Jimeno', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 27, name: 'Alberto Velazquez Muñoz', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 28, name: 'Juan Jose Garcia Martinez', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 29, name: 'Sergio Valdés Morales', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 30, name: 'Jose Alfonso Panadero Estudillo', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 31, name: 'Francisco Javier Pariente Budia', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 32, name: 'Mamiko Ito', dni: '', department: dept, pin: '1234', is_active: 1 },
+    { id: 33, name: 'Jorge Rodríguez Rivas', dni: '', department: dept, pin: '1234', is_active: 1 }
   ];
 }
 
