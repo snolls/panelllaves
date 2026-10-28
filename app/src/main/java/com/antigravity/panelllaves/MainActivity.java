@@ -41,6 +41,8 @@ public class MainActivity extends AppCompatActivity {
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
 
         // Hardware acceleration enabled
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
@@ -55,7 +57,14 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(android.webkit.ConsoleMessage consoleMessage) {
+                android.util.Log.d("PanelLlavesJS", consoleMessage.message() + " [" +
+                        consoleMessage.sourceId() + ":" + consoleMessage.lineNumber() + "]");
+                return true;
+            }
+        });
 
         // Load asset
         webView.loadUrl("file:///android_asset/www/index.html");

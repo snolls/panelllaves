@@ -1,3 +1,13 @@
+// ES5-compatible DOM helpers
+function safeOn(id, event, handler) {
+  var el = typeof id === 'string' ? document.getElementById(id) : id;
+  if (el) el.addEventListener(event, handler);
+}
+function safeClass(id, action, className) {
+  var el = typeof id === 'string' ? document.getElementById(id) : id;
+  if (el) el.classList[action](className);
+}
+
 /* ========================================================
    KEYCONTROL PRO - CLIENT APPLICATION LOGIC
    ======================================================== */
@@ -124,7 +134,7 @@ function loadWorkers() {
       workers = JSON.parse(json);
     } else {
       const local = localStorage.getItem('mock_workers');
-      if (local && JSON.parse(local).some(w => w.name === 'José Alejandro Perea García' && w.pin)) {
+      if (local && JSON.parse(local).some(w => w.name === 'José Alejandro Perea García' && w.department === 'Jefe de Proyecto')) {
         workers = JSON.parse(local);
       } else {
         workers = getInitialMockWorkers();
@@ -178,13 +188,14 @@ function loadAdministrators() {
     } else {
       const local = localStorage.getItem('mock_admins');
       if (local) {
-        administrators = JSON.parse(local).filter(a => a.role !== 'Responsable de Seguridad');
+        administrators = JSON.parse(local).filter(a => a.name !== 'Roberto Sánchez' && a.role !== 'Responsable de Seguridad'); if (!administrators.some(a => a.name === 'José Alejandro Perea García')) { administrators = null; }
         localStorage.setItem('mock_admins', JSON.stringify(administrators));
       } else {
         const defaultPin = localStorage.getItem('mock_admin_pin') || '1234';
         administrators = [
-          { id: 1, name: 'Administrador Principal', pin: defaultPin, role: 'Administrador Total', created_at: Date.now() },
-          { id: 2, name: 'Roberto Sánchez', pin: '2345', role: 'Supervisor de Turno', created_at: Date.now() }
+          { id: 1, name: 'José Alejandro Perea García', pin: defaultPin, role: 'Jefe de Proyecto', created_at: Date.now() },
+          { id: 2, name: 'Alejandro Pérez Soto', pin: '1234', role: 'Coordinador Soporte', created_at: Date.now() },
+          { id: 3, name: 'Manuel Gonzalez Murcia', pin: '1234', role: 'Coordinador Soporte', created_at: Date.now() }
         ];
         localStorage.setItem('mock_admins', JSON.stringify(administrators));
       }
@@ -455,11 +466,13 @@ window.openBorrowModal = function(keyId) {
 
   document.getElementById('borrowInputName').value = '';
   document.getElementById('borrowInputDept').value = '';
-  const pinInput = document.getElementById('borrowInputPin');
+  var pinInput = document.getElementById('borrowInputPin');
   if (pinInput) pinInput.value = '';
+  var searchInput = document.getElementById('searchWorkerChips');
+  if (searchInput) searchInput.value = '';
 
   // Render quick chips for workers
-  const chipsContainer = document.getElementById('quickWorkersBorrow');
+  var chipsContainer = document.getElementById('quickWorkersBorrow');
   chipsContainer.innerHTML = workers.map(w => `
     <button type="button" class="chip-item" onclick="selectQuickWorker('${escapeHtml(w.name)}', '${escapeHtml(w.department || '')}')">
       👤 ${escapeHtml(w.name)}
@@ -494,7 +507,7 @@ function confirmBorrow() {
   const name = document.getElementById('borrowInputName').value.trim();
   const dept = document.getElementById('borrowInputDept').value.trim();
   const reason = 'Custodia autorizada';
-  const pin = document.getElementById('borrowInputPin')?.value.trim() || '';
+  var pinBorrowEl = document.getElementById('borrowInputPin'); var pin = (pinBorrowEl && pinBorrowEl.value) ? pinBorrowEl.value.trim() : '';
 
   if (!name) {
     showToast('Por favor, indica tu nombre o toca tu ficha rápida', true);
@@ -508,27 +521,27 @@ function confirmBorrow() {
     const expectedPin = worker.pin || '1234';
     if (!pin) {
       showToast('Por favor, introduce tu código PIN personal (defecto: 1234)', true);
-      document.getElementById('borrowInputPin')?.focus();
+      var pinBorrowEl = document.getElementById('borrowInputPin'); if (pinBorrowEl) pinBorrowEl.focus();
       return;
     }
     if (hasBridge()) {
       const valid = window.AndroidBridge.verifyWorkerNamePin(name, pin);
       if (!valid) {
         showToast('Código PIN incorrecto para ' + name, true);
-        document.getElementById('borrowInputPin')?.focus();
+        var pinBorrowEl = document.getElementById('borrowInputPin'); if (pinBorrowEl) pinBorrowEl.focus();
         return;
       }
     } else {
       if (pin !== expectedPin) {
         showToast('Código PIN incorrecto para ' + name, true);
-        document.getElementById('borrowInputPin')?.focus();
+        var pinBorrowEl = document.getElementById('borrowInputPin'); if (pinBorrowEl) pinBorrowEl.focus();
         return;
       }
     }
   } else {
     if (!pin || pin.length < 4) {
       showToast('Por favor, define un código PIN de al menos 4 dígitos', true);
-      document.getElementById('borrowInputPin')?.focus();
+      var pinBorrowEl = document.getElementById('borrowInputPin'); if (pinBorrowEl) pinBorrowEl.focus();
       return;
     }
   }
@@ -614,10 +627,10 @@ window.openReturnModal = function(keyId) {
 function confirmReturn() {
   if (!selectedKey) return;
 
-  const pin = document.getElementById('returnInputPin')?.value.trim() || '';
+  var pinReturnEl = document.getElementById('returnInputPin'); var pin = (pinReturnEl && pinReturnEl.value) ? pinReturnEl.value.trim() : '';
   if (!pin) {
     showToast('Por favor, introduce tu PIN personal para confirmar la entrega (defecto: 1234)', true);
-    document.getElementById('returnInputPin')?.focus();
+    var pinReturnEl = document.getElementById('returnInputPin'); if (pinReturnEl) pinReturnEl.focus();
     return;
   }
 
@@ -639,7 +652,7 @@ function confirmReturn() {
 
   if (!pinValid) {
     showToast('Código PIN incorrecto para confirmar la entrega', true);
-    document.getElementById('returnInputPin')?.focus();
+    var pinReturnEl = document.getElementById('returnInputPin'); if (pinReturnEl) pinReturnEl.focus();
     return;
   }
 
@@ -770,8 +783,8 @@ function initSignaturePads() {
     setupCanvas(returnCanvas, returnCtx, () => { hasReturnSig = true; });
   }
 
-  document.getElementById('btnClearBorrowSig')?.addEventListener('click', clearBorrowSignature);
-  document.getElementById('btnClearReturnSig')?.addEventListener('click', clearReturnSignature);
+  safeOn('btnClearBorrowSig', 'click', clearBorrowSignature);
+  safeOn('btnClearReturnSig', 'click', clearReturnSignature);
 }
 
 function setupCanvas(canvas, ctx, onDrawCallback) {
@@ -1294,7 +1307,7 @@ function initNavigation() {
       panes.forEach(p => p.classList.remove('active'));
 
       tab.classList.add('active');
-      document.getElementById(targetId)?.classList.add('active');
+      safeClass(targetId, 'add', 'active');
 
       if (targetId === 'tabHistory') loadMovements();
       if (targetId === 'tabAdmin' && !isAuthenticatedAdmin) lockAdmin();
@@ -1332,7 +1345,7 @@ function initNavigation() {
     });
   }
 
-  document.getElementById('btnClearSearch')?.addEventListener('click', () => {
+  safeOn('btnClearSearch', 'click', () => {
     if (searchInput) {
       searchInput.value = '';
       currentSearch = '';
@@ -1347,11 +1360,11 @@ function initNavigation() {
       document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.admin-tab-content').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
-      document.getElementById(btn.dataset.subtab)?.classList.add('active');
+      safeClass(btn.dataset.subtab, 'add', 'active');
     });
   });
 
-  document.getElementById('btnExitAdmin')?.addEventListener('click', lockAdmin);
+  safeOn('btnExitAdmin', 'click', lockAdmin);
 
   // Quick reasons chips
   document.querySelectorAll('#quickReasons .chip-item').forEach(btn => {
@@ -1385,7 +1398,7 @@ window.openChangePinModal = function(workerId = null) {
       const w = workers.find(item => item.name.toLowerCase() === selectedKey.current_borrower_name.toLowerCase());
       if (w) sel.value = String(w.id);
     } else {
-      const borrowName = document.getElementById('borrowInputName')?.value.trim();
+      var bInput = document.getElementById('borrowInputName'); var borrowName = (bInput && bInput.value) ? bInput.value.trim() : '';
       if (borrowName) {
         const w = workers.find(item => item.name.toLowerCase() === borrowName.toLowerCase());
         if (w) sel.value = String(w.id);
@@ -1407,12 +1420,12 @@ window.openChangePinModal = function(workerId = null) {
   document.getElementById('changePinCurrent').value = '';
   document.getElementById('changePinNew').value = '';
   document.getElementById('changePinConfirm').value = '';
-  document.getElementById('modalChangePin')?.classList.remove('hidden');
+  safeClass('modalChangePin', 'remove', 'hidden');
 };
 
 function saveChangePin() {
   const sel = document.getElementById('changePinWorkerSelect');
-  const workerId = parseInt(sel?.value);
+  var workerId = (sel && sel.value) ? parseInt(sel.value) : 0;
   const currentPin = document.getElementById('changePinCurrent').value.trim();
   const newPin = document.getElementById('changePinNew').value.trim();
   const confirmPin = document.getElementById('changePinConfirm').value.trim();
@@ -1450,7 +1463,7 @@ function saveChangePin() {
     }
     vibrate(40);
     showToast(`¡PIN de ${worker.name} actualizado por administración!`);
-    document.getElementById('modalChangePin')?.classList.add('hidden');
+    safeClass('modalChangePin', 'add', 'hidden');
     loadWorkers();
     return;
   }
@@ -1483,7 +1496,7 @@ function saveChangePin() {
 
   vibrate(40);
   showToast(`¡Código PIN de ${worker.name} actualizado con éxito!`);
-  document.getElementById('modalChangePin')?.classList.add('hidden');
+  safeClass('modalChangePin', 'add', 'hidden');
   loadWorkers();
 }
 
@@ -1491,28 +1504,41 @@ function saveChangePin() {
    MODALS EVENT LISTENERS
    ======================================================== */
 function initModals() {
-  document.getElementById('btnCloseBorrowModal')?.addEventListener('click', closeModals);
-  document.getElementById('btnCancelBorrow')?.addEventListener('click', closeModals);
-  document.getElementById('btnConfirmBorrow')?.addEventListener('click', confirmBorrow);
+  safeOn('btnCloseBorrowModal', 'click', closeModals);
+  safeOn('btnCancelBorrow', 'click', closeModals);
+  safeOn('btnConfirmBorrow', 'click', confirmBorrow);
 
-  document.getElementById('btnCloseReturnModal')?.addEventListener('click', closeModals);
-  document.getElementById('btnCancelReturn')?.addEventListener('click', closeModals);
-  document.getElementById('btnConfirmReturn')?.addEventListener('click', confirmReturn);
+  // Worker chips instant filter
+  safeOn('searchWorkerChips', 'input', (e) => {
+    var q = e.target.value.toLowerCase().trim();
+    var chips = document.querySelectorAll('#quickWorkersBorrow .chip-item');
+    chips.forEach(c => {
+      if (!q || c.textContent.toLowerCase().indexOf(q) !== -1) {
+        c.style.display = 'inline-flex';
+      } else {
+        c.style.display = 'none';
+      }
+    });
+  });
 
-  document.getElementById('btnCloseSlipModal')?.addEventListener('click', closeModals);
-  document.getElementById('btnCloseSlipBtn')?.addEventListener('click', closeModals);
+  safeOn('btnCloseReturnModal', 'click', closeModals);
+  safeOn('btnCancelReturn', 'click', closeModals);
+  safeOn('btnConfirmReturn', 'click', confirmReturn);
+
+  safeOn('btnCloseSlipModal', 'click', closeModals);
+  safeOn('btnCloseSlipBtn', 'click', closeModals);
 
   // Custom Glass Confirm Dialog buttons
-  document.getElementById('btnCancelConfirmDialog')?.addEventListener('click', () => {
-    document.getElementById('modalConfirmDialog')?.classList.add('hidden');
+  safeOn('btnCancelConfirmDialog', 'click', () => {
+    safeClass('modalConfirmDialog', 'add', 'hidden');
     if (confirmDialogResolver) {
       confirmDialogResolver(false);
       confirmDialogResolver = null;
     }
   });
 
-  document.getElementById('btnAcceptConfirmDialog')?.addEventListener('click', () => {
-    document.getElementById('modalConfirmDialog')?.classList.add('hidden');
+  safeOn('btnAcceptConfirmDialog', 'click', () => {
+    safeClass('modalConfirmDialog', 'add', 'hidden');
     if (confirmDialogResolver) {
       confirmDialogResolver(true);
       confirmDialogResolver = null;
@@ -1520,7 +1546,7 @@ function initModals() {
   });
 
   // Export CSV (Restringido exclusivamente a Administradores / Supervisores)
-  document.getElementById('btnAdminExportCsv')?.addEventListener('click', () => {
+  safeOn('btnAdminExportCsv', 'click', () => {
     if (!isAuthenticatedAdmin) {
       showToast('Acceso restringido: Solo los administradores pueden exportar el historial', true);
       return;
@@ -1537,17 +1563,17 @@ function initModals() {
   });
 
   // Refresh history
-  document.getElementById('btnRefreshHistory')?.addEventListener('click', () => {
+  safeOn('btnRefreshHistory', 'click', () => {
     vibrate(20);
     loadMovements();
     showToast('Historial actualizado');
   });
 
   // Admin clear all history
-  document.getElementById('btnAdminClearAllHistory')?.addEventListener('click', adminClearAllHistory);
+  safeOn('btnAdminClearAllHistory', 'click', adminClearAllHistory);
 
   // Add Key Form
-  document.getElementById('btnOpenAddKey')?.addEventListener('click', () => {
+  safeOn('btnOpenAddKey', 'click', () => {
     document.getElementById('keyFormTitle').textContent = 'Añadir Nueva Llave';
     document.getElementById('keyFormId').value = '0';
     document.getElementById('keyFormName').value = '';
@@ -1556,14 +1582,14 @@ function initModals() {
     document.getElementById('modalKeyForm').classList.remove('hidden');
   });
 
-  document.getElementById('btnCloseKeyForm')?.addEventListener('click', () => {
+  safeOn('btnCloseKeyForm', 'click', () => {
     document.getElementById('modalKeyForm').classList.add('hidden');
   });
-  document.getElementById('btnCancelKeyForm')?.addEventListener('click', () => {
+  safeOn('btnCancelKeyForm', 'click', () => {
     document.getElementById('modalKeyForm').classList.add('hidden');
   });
 
-  document.getElementById('btnSaveKeyForm')?.addEventListener('click', () => {
+  safeOn('btnSaveKeyForm', 'click', () => {
     const id = parseInt(document.getElementById('keyFormId').value);
     const name = document.getElementById('keyFormName').value.trim();
     const code = document.getElementById('keyFormCode').value.trim();
@@ -1596,21 +1622,21 @@ function initModals() {
   });
 
   // Add Worker Form
-  document.getElementById('btnOpenAddWorker')?.addEventListener('click', () => {
+  safeOn('btnOpenAddWorker', 'click', () => {
     document.getElementById('workerFormName').value = '';
     document.getElementById('workerFormDni').value = '';
     document.getElementById('workerFormDept').value = '';
     document.getElementById('modalWorkerForm').classList.remove('hidden');
   });
 
-  document.getElementById('btnCloseWorkerForm')?.addEventListener('click', () => {
+  safeOn('btnCloseWorkerForm', 'click', () => {
     document.getElementById('modalWorkerForm').classList.add('hidden');
   });
-  document.getElementById('btnCancelWorkerForm')?.addEventListener('click', () => {
+  safeOn('btnCancelWorkerForm', 'click', () => {
     document.getElementById('modalWorkerForm').classList.add('hidden');
   });
 
-  document.getElementById('btnSaveWorkerForm')?.addEventListener('click', () => {
+  safeOn('btnSaveWorkerForm', 'click', () => {
     const name = document.getElementById('workerFormName').value.trim();
     const dni = document.getElementById('workerFormDni').value.trim();
     const dept = document.getElementById('workerFormDept').value.trim();
@@ -1633,16 +1659,16 @@ function initModals() {
   });
 
   // Kiosk settings switches
-  document.getElementById('chkKeepScreenOn')?.addEventListener('change', (e) => {
+  safeOn('chkKeepScreenOn', 'change', (e) => {
     if (hasBridge()) window.AndroidBridge.setKeepScreenOn(e.target.checked);
   });
 
-  document.getElementById('chkKioskMode')?.addEventListener('change', (e) => {
+  safeOn('chkKioskMode', 'change', (e) => {
     if (hasBridge()) window.AndroidBridge.setKioskMode(e.target.checked);
   });
 
   // Change PIN
-  document.getElementById('btnSaveNewPin')?.addEventListener('click', () => {
+  safeOn('btnSaveNewPin', 'click', () => {
     const oldP = document.getElementById('inputCurrentPin').value.trim();
     const newP = document.getElementById('inputNewPin').value.trim();
     const confP = document.getElementById('inputConfirmPin').value.trim();
@@ -1693,7 +1719,7 @@ function initModals() {
   });
 
   // Multi-Admin Form Modal
-  document.getElementById('btnOpenAddAdmin')?.addEventListener('click', () => {
+  safeOn('btnOpenAddAdmin', 'click', () => {
     document.getElementById('adminUserName').value = '';
     document.getElementById('adminUserRole').value = 'Administrador Total';
     document.getElementById('adminUserPin').value = '';
@@ -1701,14 +1727,14 @@ function initModals() {
     document.getElementById('modalAdminUser').classList.remove('hidden');
   });
 
-  document.getElementById('btnCloseAdminUserModal')?.addEventListener('click', () => {
+  safeOn('btnCloseAdminUserModal', 'click', () => {
     document.getElementById('modalAdminUser').classList.add('hidden');
   });
-  document.getElementById('btnCancelAdminUser')?.addEventListener('click', () => {
+  safeOn('btnCancelAdminUser', 'click', () => {
     document.getElementById('modalAdminUser').classList.add('hidden');
   });
 
-  document.getElementById('btnSaveAdminUser')?.addEventListener('click', () => {
+  safeOn('btnSaveAdminUser', 'click', () => {
     const name = document.getElementById('adminUserName').value.trim();
     const role = document.getElementById('adminUserRole').value.trim();
     const pin = document.getElementById('adminUserPin').value.trim();
@@ -1752,24 +1778,24 @@ function initModals() {
   });
 
   // Change Worker PIN Modal listeners
-  document.getElementById('btnOpenChangePinHeader')?.addEventListener('click', () => openChangePinModal());
-  document.getElementById('btnOpenChangePinBorrow')?.addEventListener('click', () => {
-    const borrowName = document.getElementById('borrowInputName')?.value.trim();
-    const w = workers.find(item => item.name.toLowerCase() === borrowName?.toLowerCase());
+  safeOn('btnOpenChangePinHeader', 'click', () => openChangePinModal());
+  safeOn('btnOpenChangePinBorrow', 'click', () => {
+    var bInput = document.getElementById('borrowInputName'); var borrowName = (bInput && bInput.value) ? bInput.value.trim() : '';
+    const w = workers.find(item => item.name && item.name.toLowerCase() === (borrowName ? borrowName.toLowerCase() : ''));
     openChangePinModal(w ? w.id : null);
   });
-  document.getElementById('btnOpenChangePinReturn')?.addEventListener('click', () => {
-    const retName = selectedKey?.current_borrower_name;
-    const w = workers.find(item => item.name.toLowerCase() === retName?.toLowerCase());
+  safeOn('btnOpenChangePinReturn', 'click', () => {
+    const retName = (selectedKey && selectedKey.current_borrower_name) ? selectedKey.current_borrower_name : '';
+    const w = workers.find(item => item.name && item.name.toLowerCase() === (retName ? retName.toLowerCase() : ''));
     openChangePinModal(w ? w.id : null);
   });
-  document.getElementById('btnCloseChangePinModal')?.addEventListener('click', () => {
-    document.getElementById('modalChangePin')?.classList.add('hidden');
+  safeOn('btnCloseChangePinModal', 'click', () => {
+    safeClass('modalChangePin', 'add', 'hidden');
   });
-  document.getElementById('btnCancelChangePin')?.addEventListener('click', () => {
-    document.getElementById('modalChangePin')?.classList.add('hidden');
+  safeOn('btnCancelChangePin', 'click', () => {
+    safeClass('modalChangePin', 'add', 'hidden');
   });
-  document.getElementById('btnSaveChangePin')?.addEventListener('click', saveChangePin);
+  safeOn('btnSaveChangePin', 'click', saveChangePin);
 }
 
 let confirmDialogResolver = null;
@@ -1885,44 +1911,42 @@ function getInitialMockKeys() {
 }
 
 function getInitialMockWorkers() {
-  const dept = 'Técnico Informático';
   return [
-    { id: 1, name: 'José Alejandro Perea García', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 2, name: 'Alejandro Pérez Soto', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 3, name: 'Manuel Gonzalez Murcia', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 4, name: 'Antonio José Caba Romero', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 5, name: 'Andrés Galiano Sánchez', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 6, name: 'Juan Pedro Zapata Amador', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 7, name: 'Manuel Gil Navas', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 8, name: 'Abraham Cartes Moya', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 9, name: 'Sergio Marchal Tello', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 10, name: 'Francisco Ruedas Torvisco', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 11, name: 'Pablo Alvarez Zambruno', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 12, name: 'Miguel Jorge Toledo Rengel', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 13, name: 'Damián Ditaranto Davila', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 14, name: 'Enrique Velazquez Rubio', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 15, name: 'Alejandro Cuesta Gomez', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 16, name: 'Juan Manuel Roman Mateo', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 17, name: 'Rafael Ayuso Molina', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 18, name: 'Francisco de Borja Barrero Ramos', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 19, name: 'Jose Lora Vela', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 20, name: 'Victoria Luisa Abril Gonzalez', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 21, name: 'Carlos Sanchez Rodriguez', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 22, name: 'Daniel Gamboa Garcia', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 23, name: 'Claudia Cabello Vargas', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 24, name: 'Antonio Gomez Camarena', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 25, name: 'Pablo Escalante Sanchez', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 26, name: 'Antonio Bueno Jimeno', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 27, name: 'Alberto Velazquez Muñoz', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 28, name: 'Juan Jose Garcia Martinez', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 29, name: 'Sergio Valdés Morales', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 30, name: 'Jose Alfonso Panadero Estudillo', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 31, name: 'Francisco Javier Pariente Budia', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 32, name: 'Mamiko Ito', dni: '', department: dept, pin: '1234', is_active: 1 },
-    { id: 33, name: 'Jorge Rodríguez Rivas', dni: '', department: dept, pin: '1234', is_active: 1 }
+    { id: 1, name: 'José Alejandro Perea García', dni: 'alejandro.perea.ext', department: 'Jefe de Proyecto', pin: '1234', is_active: 1 },
+    { id: 2, name: 'Alejandro Pérez Soto', dni: 'alejandro.perez.soto.ext', department: 'Coordinador Soporte', pin: '1234', is_active: 1 },
+    { id: 3, name: 'Manuel Gonzalez Murcia', dni: 'manuel.gonzalez.murcia.ext', department: 'Coordinador Soporte', pin: '1234', is_active: 1 },
+    { id: 4, name: 'Antonio José Caba Romero', dni: 'antonio.caba.ext', department: 'Técnico de Seguridad', pin: '1234', is_active: 1 },
+    { id: 5, name: 'Andrés Galiano Sánchez', dni: 'andres.galiano.s.ext', department: 'Técnico N2', pin: '1234', is_active: 1 },
+    { id: 6, name: 'Juan Pedro Zapata Amador', dni: 'jpedro.zapata.ext', department: 'Técnico N2', pin: '1234', is_active: 1 },
+    { id: 7, name: 'Manuel Gil Navas', dni: 'manuel.gil.navas.ext', department: 'Técnico N2', pin: '1234', is_active: 1 },
+    { id: 8, name: 'Abraham Cartes Moya', dni: 'abraham.cartes.ext', department: 'Técnico N2', pin: '1234', is_active: 1 },
+    { id: 9, name: 'Sergio Marchal Tello', dni: 'sergio.marchal.tello.ext', department: 'Técnico N2', pin: '1234', is_active: 1 },
+    { id: 10, name: 'Francisco Ruedas Torvisco', dni: 'francisco.ruedas.torvisco.ext', department: 'Técnico N2', pin: '1234', is_active: 1 },
+    { id: 11, name: 'Pablo Alvarez Zambruno', dni: 'pablo.alvarez.z.ext', department: 'Técnico N2', pin: '1234', is_active: 1 },
+    { id: 12, name: 'Miguel Jorge Toledo Rengel', dni: 'miguel.toledo.rengel.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 13, name: 'Damián Ditaranto Davila', dni: 'damian.ditaranto.d.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 14, name: 'Enrique Velazquez Rubio', dni: 'enrique.velazquez.r.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 15, name: 'Alejandro Cuesta Gomez', dni: 'alejandro.cuesta.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 16, name: 'Juan Manuel Roman Mateo', dni: 'juanmanuel.roman.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 17, name: 'Rafael Ayuso Molina', dni: 'rafael.ayuso.m.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 18, name: 'Francisco de Borja Barrero Ramos', dni: 'francisco.barrero.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 19, name: 'Jose Lora Vela', dni: 'jose.lora.vela.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 20, name: 'Victoria Luisa Abril Gonzalez', dni: 'victorial.abril.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 21, name: 'Carlos Sanchez Rodriguez', dni: 'carlos.sanchez.ro.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 22, name: 'Daniel Gamboa Garcia', dni: 'daniel.gamboa.g.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 23, name: 'Claudia Cabello Vargas', dni: 'claudia.cabello.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 24, name: 'Antonio Gomez Camarena', dni: 'antonio.gomez.c.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 25, name: 'Pablo Escalante Sanchez', dni: 'pablo.escalante.s.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 26, name: 'Antonio Bueno Jimeno', dni: 'antonio.bueno.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 27, name: 'Alberto Velazquez Muñoz', dni: 'alberto.velazquez.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 28, name: 'Juan Jose Garcia Martinez', dni: 'juanj.garcia.m.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 29, name: 'Sergio Valdés Morales', dni: 'sergio.valdes.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 30, name: 'Jose Alfonso Panadero Estudillo', dni: 'josea.panadero.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 31, name: 'Francisco Javier Pariente Budia', dni: '', department: 'Técnico N1', pin: '1234', is_active: 1 },
+    { id: 32, name: 'Mamiko Ito', dni: 'mamiko.ito.ext', department: 'Técnico CAU', pin: '1234', is_active: 1 },
+    { id: 33, name: 'Jorge Rodríguez Rivas', dni: 'jorge.rodriguez.r.ext', department: 'Técnico CAU', pin: '1234', is_active: 1 }
   ];
 }
-
 function saveMockKeys() {
   localStorage.setItem('mock_keys', JSON.stringify(keys));
 }

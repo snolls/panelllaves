@@ -448,8 +448,8 @@ body.kiosk-theme {
    ======================================================== */
 .keys-grid-container {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 16px;
   padding-bottom: 30px;
 }
 
@@ -830,33 +830,46 @@ body.kiosk-theme {
    ======================================================== */
 .modal-overlay {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
   background: rgba(2, 6, 23, 0.88);
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 100;
-  padding: 20px;
+  padding: 14px;
+  box-sizing: border-box;
 }
 
 .modal-overlay.hidden {
-  display: none;
+  display: none !important;
 }
 
 .modal-window {
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(15, 23, 42, 0.94);
   backdrop-filter: blur(28px);
   -webkit-backdrop-filter: blur(28px);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: var(--radius-lg);
   width: 100%;
-  max-width: 640px;
-  max-height: 90vh;
+  max-width: 940px;
+  max-height: 92vh;
   display: flex;
   flex-direction: column;
   box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   overflow: hidden;
+  box-sizing: border-box;
+  margin: auto;
+}
+
+.modal-window.modal-compact {
+  max-width: 580px;
 }
 
 .modal-sm {
@@ -1112,16 +1125,41 @@ body.kiosk-theme {
   cursor: pointer;
 }
 
+.modal-landscape-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .modal-landscape-grid {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 16px;
+    align-items: start;
+  }
+}
+
+.modal-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
 .worker-chips-container {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
-  max-height: 140px;
+  margin-bottom: 8px;
+  max-height: 110px;
   overflow-y: auto;
-  padding-right: 4px;
+  padding: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  -webkit-overflow-scrolling: touch;
 }
 
 .reason-chips-container {
@@ -1132,20 +1170,31 @@ body.kiosk-theme {
 }
 
 .chip-item {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--border-light);
   color: var(--text-main);
-  padding: 7px 14px;
+  padding: 5px 10px;
   border-radius: var(--radius-full);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.chip-item:hover, .chip-item:active {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: #38BDF8;
 }
 
 .chip-item.selected {
-  background: rgba(59, 130, 246, 0.25);
-  border-color: #3B82F6;
-  color: #93C5FD;
+  background: rgba(16, 185, 129, 0.25);
+  border-color: #10B981;
+  color: #6EE7B7;
+  font-weight: 700;
 }
 
 .friendly-input {
@@ -1194,7 +1243,10 @@ body.kiosk-theme {
 
 .canvas-placeholder-text {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1838,7 +1890,10 @@ body.kiosk-theme {
 .toggle-slider {
   position: absolute;
   cursor: pointer;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   background-color: rgba(255, 255, 255, 0.12);
   border-radius: 34px;
   transition: 0.2s;
@@ -2148,6 +2203,153 @@ input:checked + .toggle-slider:before { transform: translateX(24px); }
 .btn-link-action:hover {
   text-decoration: underline;
   color: #E9D5FF;
+}
+
+/* ========================================================
+   TABLET & EMUI 8 / MEDIAPAD T5 RESPONSIVE STYLES
+   ======================================================== */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, .chip-item, .pill-btn, .admin-card-item {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.modal-content-scroll,
+.admin-directory-list,
+.table-responsive,
+.tab-view,
+.worker-chips-container {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Tablet Landscape (< 1120px) */
+@media (max-width: 1120px) {
+  .app-header {
+    padding: 0 16px;
+    gap: 10px;
+  }
+  .brand-tag {
+    display: none;
+  }
+  .stats-group {
+    display: none;
+  }
+  .nav-segment-btn {
+    padding: 8px 12px;
+    font-size: 0.82rem;
+  }
+}
+
+/* Tablet Portrait (< 860px) */
+@media (max-width: 860px) {
+  .app-header {
+    height: auto;
+    min-height: 60px;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .header-brand {
+    order: 1;
+  }
+  .header-controls {
+    order: 2;
+  }
+  .header-clock-widget {
+    order: 3;
+    width: 100%;
+    margin-top: 4px;
+    padding: 4px 10px;
+  }
+  .clock-digits {
+    font-size: 1.15rem;
+  }
+  .view-toolbar {
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+  .toolbar-left, .toolbar-right {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .search-input-wrapper {
+    width: 100%;
+    max-width: 100%;
+  }
+  .admin-auth-card {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+  .admin-directory-pane {
+    border-right: none;
+    border-bottom: 1px solid var(--border-light);
+    max-height: 220px;
+  }
+  .admin-pin-pane {
+    padding: 18px 14px;
+  }
+  .modern-table th, .modern-table td {
+    padding: 10px 12px;
+    font-size: 0.82rem;
+  }
+}
+
+/* Tablet Height Adaptations (landscape on MediaPad T5: height ~600-800px) */
+@media (max-height: 800px) {
+  .modal-window {
+    max-height: 94vh;
+  }
+  .modal-top {
+    padding: 10px 16px;
+  }
+  .modal-key-banner h2 {
+    font-size: 1.05rem;
+  }
+  .modal-key-icon-box {
+    width: 36px;
+    height: 36px;
+  }
+  .modal-content-scroll {
+    padding: 10px 16px;
+  }
+  .worker-chips-container {
+    max-height: 90px;
+  }
+  .canvas-touch-box {
+    height: 125px;
+  }
+  .canvas-touch-box.small-canvas {
+    height: 100px;
+  }
+  .modal-bottom-actions {
+    padding: 8px 16px;
+  }
+  .btn-dialog-cancel,
+  .btn-dialog-confirm-borrow,
+  .btn-dialog-confirm-return {
+    height: 42px;
+    font-size: 0.88rem;
+  }
+  .step-card {
+    padding: 8px 12px;
+  }
+  .step-label {
+    font-size: 0.84rem;
+  }
+  .friendly-input {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+  .pin-key-btn {
+    height: 44px;
+    font-size: 1.1rem;
+  }
 }
 
 

@@ -457,47 +457,59 @@
       </div>
 
       <div class="modal-content-scroll">
-        <!-- PASO 1 -->
-        <div class="step-card">
-          <label class="step-label">
-            <span class="step-number">1</span>
-            <span>¿Quién se lleva la llave hoy?</span>
-          </label>
-          <div class="worker-chips-container" id="quickWorkersBorrow">
-            <!-- Chips rendered dynamically -->
-          </div>
-          <div class="grid-2-cols mt-2">
-            <input type="text" class="friendly-input" id="borrowInputName" placeholder="Tu nombre y apellidos *">
-            <input type="text" class="friendly-input" id="borrowInputDept" placeholder="Departamento o empresa (Ej: Mantenimiento, Externa)">
-          </div>
-        </div>
+        <div class="modal-landscape-grid">
+          <!-- COLUMNA IZQUIERDA: TECNICO + PIN -->
+          <div class="modal-col">
+            <!-- PASO 1 -->
+            <div class="step-card">
+              <label class="step-label">
+                <span class="step-number">1</span>
+                <span>¿Quién se lleva la llave hoy?</span>
+              </label>
+              
+              <!-- Buscador rápido para los 33 técnicos -->
+              <input type="text" class="friendly-input" id="searchWorkerChips" placeholder="🔍 Filtrar técnico por nombre..." style="margin-bottom: 8px; padding: 7px 12px; font-size: 0.82rem;">
 
-        <!-- PASO 2: CODIGO PIN -->
-        <div class="step-card mt-3">
-          <div class="step-label-row">
-            <label class="step-label">
-              <span class="step-number">2</span>
-              <span>Tu código PIN personal (defecto: 1234):</span>
-            </label>
-            <button type="button" class="btn-link-action" id="btnOpenChangePinBorrow">¿Cambiar mi PIN?</button>
-          </div>
-          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="friendly-input" id="borrowInputPin" placeholder="Introduce tu PIN (defecto: 1234)">
-        </div>
+              <div class="worker-chips-container" id="quickWorkersBorrow">
+                <!-- Chips rendered dynamically -->
+              </div>
+              <div class="grid-2-cols mt-2">
+                <input type="text" class="friendly-input" id="borrowInputName" placeholder="Tu nombre y apellidos *">
+                <input type="text" class="friendly-input" id="borrowInputDept" placeholder="Departamento (Ej: Técnico)">
+              </div>
+            </div>
 
-        <!-- PASO 3: FIRMA -->
-        <div class="step-card mt-3">
-          <div class="step-label-row">
-            <label class="step-label">
-              <span class="step-number">3</span>
-              <span>Tu firma digital de conformidad:</span>
-            </label>
-            <button type="button" class="btn-clear-canvas" id="btnClearBorrowSig">Limpiar trazo</button>
+            <!-- PASO 2: CODIGO PIN -->
+            <div class="step-card">
+              <div class="step-label-row">
+                <label class="step-label">
+                  <span class="step-number">2</span>
+                  <span>Código PIN personal (defecto: 1234):</span>
+                </label>
+                <button type="button" class="btn-link-action" id="btnOpenChangePinBorrow">¿Cambiar PIN?</button>
+              </div>
+              <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="friendly-input" id="borrowInputPin" placeholder="Introduce tu PIN (defecto: 1234)">
+            </div>
           </div>
-          <div class="canvas-touch-box">
-            <canvas id="canvasBorrowSignature" width="600" height="170"></canvas>
-            <div class="canvas-placeholder-text">Firma aquí con el dedo</div>
+
+          <!-- COLUMNA DERECHA: FIRMA DIGITAL -->
+          <div class="modal-col">
+            <!-- PASO 3: FIRMA -->
+            <div class="step-card" style="height: 100%; display: flex; flex-direction: column;">
+              <div class="step-label-row">
+                <label class="step-label">
+                  <span class="step-number">3</span>
+                  <span>Firma digital de conformidad:</span>
+                </label>
+                <button type="button" class="btn-clear-canvas" id="btnClearBorrowSig">Limpiar trazo</button>
+              </div>
+              <div class="canvas-touch-box" style="flex: 1; min-height: 120px;">
+                <canvas id="canvasBorrowSignature" width="600" height="150"></canvas>
+                <div class="canvas-placeholder-text">Firma aquí con el dedo</div>
+              </div>
+              <p class="disclaimer-text">Al firmar, confirmas que recibes la llave en buen estado y te comprometes a devolverla al panel al terminar tu tarea.</p>
+            </div>
           </div>
-          <p class="disclaimer-text">Al firmar, confirmas que recibes la llave en buen estado y te comprometes a devolverla al panel al terminar tu tarea.</p>
         </div>
       </div>
 
@@ -534,58 +546,66 @@
       </div>
 
       <div class="modal-content-scroll">
-        <div class="loan-summary-box">
-          <div class="loan-summary-grid">
-            <div class="summary-field">
-              <span class="summary-label">Compañero que la tenía:</span>
-              <strong class="summary-val highlight-worker" id="returnBorrowerName">-</strong>
+        <div class="modal-landscape-grid">
+          <!-- COLUMNA IZQUIERDA: RESUMEN Y PIN -->
+          <div class="modal-col">
+            <div class="loan-summary-box">
+              <div class="loan-summary-grid">
+                <div class="summary-field">
+                  <span class="summary-label">Compañero que la tenía:</span>
+                  <strong class="summary-val highlight-worker" id="returnBorrowerName">-</strong>
+                </div>
+                <div class="summary-field">
+                  <span class="summary-label">Departamento:</span>
+                  <span class="summary-val" id="returnBorrowerDept">-</span>
+                </div>
+                <div class="summary-field">
+                  <span class="summary-label">Motivo indicado:</span>
+                  <span class="summary-val" id="returnReason">-</span>
+                </div>
+                <div class="summary-field">
+                  <span class="summary-label">Hora de salida:</span>
+                  <span class="summary-val" id="returnBorrowTime">-</span>
+                </div>
+                <div class="summary-field span-all">
+                  <span class="summary-label">Tiempo transcurrido:</span>
+                  <span class="summary-val timer-badge" id="returnElapsed">-</span>
+                </div>
+              </div>
             </div>
-            <div class="summary-field">
-              <span class="summary-label">Departamento:</span>
-              <span class="summary-val" id="returnBorrowerDept">-</span>
-            </div>
-            <div class="summary-field">
-              <span class="summary-label">Motivo indicado:</span>
-              <span class="summary-val" id="returnReason">-</span>
-            </div>
-            <div class="summary-field">
-              <span class="summary-label">Hora de salida:</span>
-              <span class="summary-val" id="returnBorrowTime">-</span>
-            </div>
-            <div class="summary-field span-all">
-              <span class="summary-label">Tiempo transcurrido:</span>
-              <span class="summary-val timer-badge" id="returnElapsed">-</span>
+
+            <div class="step-card">
+              <div class="step-label-row">
+                <label class="step-label">
+                  <span>Código PIN de verificación:</span>
+                </label>
+                <button type="button" class="btn-link-action" id="btnOpenChangePinReturn">¿Cambiar PIN?</button>
+              </div>
+              <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="friendly-input" id="returnInputPin" placeholder="Introduce tu PIN personal (defecto 1234)">
             </div>
           </div>
-        </div>
 
-        <div class="step-card mt-3">
-          <div class="step-label-row">
-            <label class="step-label">
-              <span>Código PIN de verificación (defecto: 1234):</span>
-            </label>
-            <button type="button" class="btn-link-action" id="btnOpenChangePinReturn">¿Cambiar mi PIN?</button>
-          </div>
-          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="friendly-input" id="returnInputPin" placeholder="Introduce tu PIN personal (defecto 1234)">
-        </div>
+          <!-- COLUMNA DERECHA: NOVEDADES Y FIRMA -->
+          <div class="modal-col">
+            <div class="step-card">
+              <label class="step-label">
+                <span>Observaciones o incidencias (Opcional):</span>
+              </label>
+              <input type="text" class="friendly-input" id="returnInputNotes" placeholder="Ej: Cerrado correctamente, sin incidencias.">
+            </div>
 
-        <div class="step-card mt-3">
-          <label class="step-label">
-            <span>¿Alguna novedad o incidencia en la sala? (Opcional):</span>
-          </label>
-          <input type="text" class="friendly-input" id="returnInputNotes" placeholder="Ej: Todo cerrado correctamente, luces apagadas, sin incidencias.">
-        </div>
-
-        <div class="step-card mt-3">
-          <div class="step-label-row">
-            <label class="step-label">
-              <span>Firma de entrega en panel (Obligatoria):</span>
-            </label>
-            <button type="button" class="btn-clear-canvas" id="btnClearReturnSig">Limpiar trazo</button>
-          </div>
-          <div class="canvas-touch-box small-canvas">
-            <canvas id="canvasReturnSignature" width="600" height="120"></canvas>
-            <div class="canvas-placeholder-text">Firma aquí con el dedo</div>
+            <div class="step-card" style="height: 100%; display: flex; flex-direction: column;">
+              <div class="step-label-row">
+                <label class="step-label">
+                  <span>Firma de entrega en panel:</span>
+                </label>
+                <button type="button" class="btn-clear-canvas" id="btnClearReturnSig">Limpiar trazo</button>
+              </div>
+              <div class="canvas-touch-box small-canvas" style="flex: 1; min-height: 110px;">
+                <canvas id="canvasReturnSignature" width="600" height="130"></canvas>
+                <div class="canvas-placeholder-text">Firma aquí con el dedo</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
