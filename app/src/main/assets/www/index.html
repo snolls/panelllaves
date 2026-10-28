@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Control de Llaves - Panel Inteligente</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="kiosk-theme">
+
+  <!-- ================= TOP APP BAR ================= -->
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="7.5" cy="15.5" r="5.5"></circle>
+          <path d="m11.5 11.5 8.5-8.5v4h4v4h-2v2h-2v2"></path>
+        </svg>
+      </div>
+      <div class="brand-info">
+        <h1 class="brand-title">Control de Llaves</h1>
+        <span class="brand-tag">Seguridad & Custodia de Instalaciones</span>
+      </div>
+    </div>
+
+    <!-- CENTER CLOCK & DATE WIDGET -->
+    <div class="header-clock-widget">
+      <div class="clock-display">
+        <svg class="clock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span id="liveClock" class="clock-digits">--:--:--</span>
+      </div>
+      <div class="clock-date" id="liveDate">Cargando fecha...</div>
+    </div>
+
+    <!-- RIGHT: STATS & MAIN NAVIGATION -->
+    <div class="header-controls">
+      <div class="stats-group">
+        <div class="stat-badge stat-badge-avail">
+          <span class="status-indicator-dot avail-dot"></span>
+          <span class="stat-text">Disponibles:</span>
+          <strong id="statAvailable" class="stat-num">0</strong>
+        </div>
+        <div class="stat-badge stat-badge-used">
+          <span class="status-indicator-dot used-dot"></span>
+          <span class="stat-text">En Uso:</span>
+          <strong id="statInUse" class="stat-num">0</strong>
+        </div>
+      </div>
+
+      <nav class="nav-segmented">
+        <button class="nav-segment-btn active" data-tab="tabKeys" id="btnNavKeys">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+          <span>Panel Llaves</span>
+        </button>
+        <button class="nav-segment-btn" data-tab="tabHistory" id="btnNavHistory">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 8v4l3 3"></path>
+            <circle cx="12" cy="12" r="9"></circle>
+          </svg>
+          <span>Historial</span>
+        </button>
+        <button class="nav-segment-btn" data-tab="tabAdmin" id="btnNavAdmin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Ajustes</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="app-body">
+
+    <!-- ----------------------------------------------------
+         TAB 1: PANEL DE LLAVES
+         ---------------------------------------------------- -->
+    <section class="tab-view active" id="tabKeys">
+      
+      <!-- SUBHEADER / TOOLBAR -->
+      <div class="view-toolbar">
+        <div class="toolbar-left">
+          <div class="pill-filters" id="categoryFilters">
+            <button class="pill-btn active" data-filter="ALL">
+              <span>Todas</span>
+              <span class="pill-count" id="filterCountAll">0</span>
+            </button>
+            <button class="pill-btn pill-avail" data-filter="AVAILABLE">
+              <span class="dot-sm green"></span>
+              <span>Disponibles</span>
+              <span class="pill-count" id="filterCountAvail">0</span>
+            </button>
+            <button class="pill-btn pill-used" data-filter="IN_USE">
+              <span class="dot-sm amber"></span>
+              <span>En Uso</span>
+              <span class="pill-count" id="filterCountUsed">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="search-input-wrapper">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="inputSearchKeys" placeholder="Buscar por sala, CPD, almacén, código..." autocomplete="off">
+            <button class="search-clear-btn" id="btnClearSearch" title="Limpiar">&times;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KEYS CABINET GRID -->
+      <div class="keys-grid-container" id="keysGrid">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------
+         TAB 2: HISTORIAL DE AUDITORIA
+         ---------------------------------------------------- -->
+    <section class="tab-view" id="tabHistory">
+      
+      <div class="view-toolbar">
+        <div class="toolbar-left">
+          <div class="pill-filters">
+            <button class="pill-btn active" data-hist-filter="ALL">Todos los Movimientos</button>
+            <button class="pill-btn" data-hist-filter="ACTIVE">En Posesión (Activas)</button>
+            <button class="pill-btn" data-hist-filter="RETURNED">Devueltas</button>
+          </div>
+        </div>
+
+        <div class="toolbar-right inline-buttons">
+          <button class="btn-tool btn-tool-primary" id="btnExportCsv" title="Descargar reporte en formato Excel/CSV">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Exportar CSV</span>
+          </button>
+          <button class="btn-tool btn-tool-secondary" id="btnRefreshHistory" title="Recargar historial">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span>Actualizar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TABLE CONTAINER -->
+      <div class="table-card-wrapper">
+        <div class="table-responsive">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th style="width: 70px;">ID</th>
+                <th>Llave & Sala</th>
+                <th>Responsable</th>
+                <th>Dpto. / Motivo</th>
+                <th>Fecha Retirada</th>
+                <th>Fecha Devolución</th>
+                <th>Duración</th>
+                <th>Estado</th>
+                <th style="text-align: right; width: 130px;">Justificante</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------
+         TAB 3: AJUSTES & ADMINISTRACIÓN
+         ---------------------------------------------------- -->
+    <section class="tab-view" id="tabAdmin">
+      
+      <!-- PIN LOCK SCREEN -->
+      <div class="admin-lock-wrapper" id="adminLockScreen">
+        <div class="admin-auth-card">
+          
+          <!-- LEFT: ADMINISTRATORS DIRECTORY -->
+          <div class="admin-directory-pane">
+            <div class="admin-dir-header">
+              <div class="admin-dir-title-row">
+                <div class="admin-dir-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="admin-dir-title">Directorio de Acceso</h3>
+                  <p class="admin-dir-subtitle">Selecciona tu usuario autorizado</p>
+                </div>
+              </div>
+              <span class="admin-count-pill" id="adminCountPill">0 usuarios</span>
+            </div>
+
+            <!-- Search box for many administrators -->
+            <div class="admin-search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="inputSearchAdmin" placeholder="Buscar administrador...">
+            </div>
+
+            <!-- Scrollable list of admins -->
+            <div class="admin-directory-list" id="adminUserChips">
+              <!-- Dynamically populated admin cards -->
+            </div>
+          </div>
+
+          <!-- RIGHT: PIN KEYPAD -->
+          <div class="admin-pin-pane">
+            <div class="pin-active-target-card">
+              <div class="pin-target-avatar" id="lockSelectedAdminAvatar">👤</div>
+              <div class="pin-target-info">
+                <span class="pin-target-label">Usuario Seleccionado:</span>
+                <strong class="pin-target-name" id="lockSelectedAdminName">Selecciona usuario</strong>
+                <span class="role-pill" id="lockSelectedAdminRole">Administrador Total</span>
+              </div>
+            </div>
+
+            <p class="pin-instruction">Introduce tu código PIN personal:</p>
+
+            <div class="pin-indicator-dots" id="pinDots">
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+              <span class="pin-dot"></span>
+            </div>
+
+            <div class="pin-keypad-grid">
+              <button class="keypad-touch-btn" data-key="1">1</button>
+              <button class="keypad-touch-btn" data-key="2">2</button>
+              <button class="keypad-touch-btn" data-key="3">3</button>
+              <button class="keypad-touch-btn" data-key="4">4</button>
+              <button class="keypad-touch-btn" data-key="5">5</button>
+              <button class="keypad-touch-btn" data-key="6">6</button>
+              <button class="keypad-touch-btn" data-key="7">7</button>
+              <button class="keypad-touch-btn" data-key="8">8</button>
+              <button class="keypad-touch-btn" data-key="9">9</button>
+              <button class="keypad-touch-btn btn-clear-pin" data-key="C">C</button>
+              <button class="keypad-touch-btn" data-key="0">0</button>
+              <button class="keypad-touch-btn btn-back-pin" data-key="BACK">⌫</button>
+            </div>
+
+            <div class="pin-error-feedback" id="pinErrorMessage"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ADMIN DASHBOARD (UNLOCKED) -->
+      <div class="admin-unlocked-dashboard hidden" id="adminDashboard">
+        <div class="admin-top-bar">
+          <div class="admin-subtabs">
+            <button class="admin-tab-btn active" data-subtab="adminKeys">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="5"></circle><path d="m11.5 11.5 8.5 8.5v4h-4v-2h-2v-2l-2.5-2.5"></path></svg>
+              <span>Gestión de Llaves</span>
+            </button>
+            <button class="admin-tab-btn" data-subtab="adminWorkers">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <span>Personal Autorizado</span>
+            </button>
+            <button class="admin-tab-btn" data-subtab="adminKiosk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+              <span>Ajustes Quiosco</span>
+            </button>
+            <button class="admin-tab-btn" data-subtab="adminHistory">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"></path><circle cx="12" cy="12" r="9"></circle></svg>
+              <span>Gestión Historial</span>
+            </button>
+            <button class="admin-tab-btn" data-subtab="adminUsers">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <span>Administradores</span>
+            </button>
+          </div>
+          <div class="admin-top-right">
+            <div class="admin-session-info" id="adminSessionBadge">
+              <span class="session-avatar">👤</span>
+              <div class="session-details">
+                <strong id="sessionAdminName">Administrador</strong>
+                <span class="role-pill" id="sessionAdminRole">Administrador Total</span>
+              </div>
+            </div>
+            <button class="btn-lock-exit" id="btnExitAdmin">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              <span>Cerrar Sesión</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SUBTAB 1: KEYS -->
+        <div class="admin-tab-content active" id="adminKeys">
+          <div class="admin-section-header">
+            <div>
+              <h3>Catálogo de Llaves</h3>
+              <p>Añade o edita las llaves físicas disponibles en el panel</p>
+            </div>
+            <button class="btn-action-primary" id="btnOpenAddKey">
+              <span>+ Añadir Llave</span>
+            </button>
+          </div>
+          <div class="admin-items-grid" id="adminKeysList"></div>
+        </div>
+
+        <!-- SUBTAB 2: WORKERS -->
+        <div class="admin-tab-content" id="adminWorkers">
+          <div class="admin-section-header">
+            <div>
+              <h3>Personal Habitual</h3>
+              <p>Trabajadores frecuentes con acceso rápido para retirar llaves</p>
+            </div>
+            <button class="btn-action-primary" id="btnOpenAddWorker">
+              <span>+ Añadir Personal</span>
+            </button>
+          </div>
+          <div class="admin-items-grid" id="adminWorkersList"></div>
+        </div>
+
+        <!-- SUBTAB 3: KIOSK SETTINGS -->
+        <div class="admin-tab-content" id="adminKiosk">
+          <div class="settings-card">
+            <h4 class="card-title">Pantalla & Modo Quiosco (Tablet Huawei)</h4>
+            
+            <div class="setting-switch-row">
+              <div class="setting-text">
+                <strong>Pantalla siempre activa (WakeLock)</strong>
+                <p>Impide que la tablet entre en suspensión mientras esté encendida en la pared.</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="chkKeepScreenOn" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-switch-row">
+              <div class="setting-text">
+                <strong>Modo Pantalla Completa Inmersivo</strong>
+                <p>Oculta barra de navegación y estado de Android para evitar que los operarios salgan.</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="chkKioskMode" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-card mt-3">
+            <h4 class="card-title">Seguridad & Cambio de PIN</h4>
+            <div class="pin-change-layout">
+              <div class="form-field">
+                <label>PIN Actual:</label>
+                <input type="password" class="friendly-input" id="inputCurrentPin" maxlength="8" placeholder="••••">
+              </div>
+              <div class="form-field">
+                <label>Nuevo PIN (mín. 4 dígitos):</label>
+                <input type="password" class="friendly-input" id="inputNewPin" maxlength="8" placeholder="••••">
+              </div>
+              <div class="form-field">
+                <label>Repetir Nuevo PIN:</label>
+                <input type="password" class="friendly-input" id="inputConfirmPin" maxlength="8" placeholder="••••">
+              </div>
+              <button class="btn-action-primary" id="btnSaveNewPin">Actualizar PIN</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 4: GESTION HISTORIAL (ADMIN) -->
+        <div class="admin-tab-content" id="adminHistory">
+          <div class="admin-section-header">
+            <div>
+              <h3>Gestión y Purga de Historial</h3>
+              <p>Elimina movimientos individuales o vacía todo el registro de auditoría</p>
+            </div>
+            <button class="btn-action-delete-all" id="btnAdminClearAllHistory">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              <span>Vaciar Todo el Historial</span>
+            </button>
+          </div>
+          <div class="admin-items-grid" id="adminMovementsList">
+            <!-- Movements rendered dynamically with delete buttons -->
+          </div>
+        </div>
+
+        <!-- SUBTAB 5: ADMINISTRADORES (MULTI-ADMIN) -->
+        <div class="admin-tab-content" id="adminUsers">
+          <div class="admin-section-header">
+            <div>
+              <h3>Administradores del Sistema</h3>
+              <p>Supervisores con acceso al panel y código PIN personal</p>
+            </div>
+            <button class="btn-action-primary" id="btnOpenAddAdmin">
+              <span>+ Nuevo Administrador</span>
+            </button>
+          </div>
+          <div class="admin-items-grid" id="adminUsersList">
+            <!-- Administrators rendered dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- MODAL: RETIRAR LLAVE -->
+  <div class="modal-overlay hidden" id="modalBorrow">
+    <div class="modal-window">
+      <div class="modal-top">
+        <div class="modal-key-banner">
+          <div class="modal-key-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="7.5" cy="15.5" r="5.5"></circle>
+              <path d="m11.5 11.5 8.5-8.5v4h4v4h-2v2h-2v2"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="modal-badge-borrow">RETIRAR LLAVE</div>
+            <h2 id="borrowModalKeyName">CPD / Sala de Servidores</h2>
+            <div class="modal-subtitle-row">
+              <span class="code-badge" id="borrowModalKeyCode">LL-CPD-01</span>
+              <span class="loc-text" id="borrowModalKeyLoc">Planta 0</span>
+            </div>
+          </div>
+        </div>
+        <button class="modal-close-icon" id="btnCloseBorrowModal">&times;</button>
+      </div>
+
+      <div class="modal-content-scroll">
+        <!-- PASO 1 -->
+        <div class="step-card">
+          <label class="step-label">
+            <span class="step-number">1</span>
+            <span>Selecciona o escribe el responsable:</span>
+          </label>
+          <div class="worker-chips-container" id="quickWorkersBorrow">
+            <!-- Chips rendered dynamically -->
+          </div>
+          <div class="grid-2-cols mt-2">
+            <input type="text" class="friendly-input" id="borrowInputName" placeholder="Nombre y Apellidos *">
+            <input type="text" class="friendly-input" id="borrowInputDept" placeholder="Dpto. / Empresa (Ej: Sistemas, Externa)">
+          </div>
+        </div>
+
+        <!-- PASO 2: FIRMA -->
+        <div class="step-card mt-3">
+          <div class="step-label-row">
+            <label class="step-label">
+              <span class="step-number">2</span>
+              <span>Firma digital en pantalla (Obligatoria):</span>
+            </label>
+            <button type="button" class="btn-clear-canvas" id="btnClearBorrowSig">Borrar firma</button>
+          </div>
+          <div class="canvas-touch-box">
+            <canvas id="canvasBorrowSignature" width="600" height="170"></canvas>
+            <div class="canvas-placeholder-text">Firme aquí con el dedo</div>
+          </div>
+          <p class="disclaimer-text">Al retirar la llave, el firmante se compromete a su custodia y devolución en cuanto finalice el trabajo.</p>
+        </div>
+      </div>
+
+      <div class="modal-bottom-actions">
+        <button type="button" class="btn-dialog-cancel" id="btnCancelBorrow">Cancelar</button>
+        <button type="button" class="btn-dialog-confirm-borrow" id="btnConfirmBorrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>CONFIRMAR RETIRADA</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DEVOLVER LLAVE -->
+  <div class="modal-overlay hidden" id="modalReturn">
+    <div class="modal-window">
+      <div class="modal-top return-top">
+        <div class="modal-key-banner">
+          <div class="modal-key-icon-box return-icon-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 14 4 9 9 4"></polyline>
+              <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="modal-badge-return">DEVOLVER LLAVE</div>
+            <h2 id="returnModalKeyName">CPD / Sala de Servidores</h2>
+            <div class="modal-subtitle-row">
+              <span class="code-badge" id="returnModalKeyCode">LL-CPD-01</span>
+            </div>
+          </div>
+        </div>
+        <button class="modal-close-icon" id="btnCloseReturnModal">&times;</button>
+      </div>
+
+      <div class="modal-content-scroll">
+        <div class="loan-summary-box">
+          <div class="loan-summary-grid">
+            <div class="summary-field">
+              <span class="summary-label">Responsable actual:</span>
+              <strong class="summary-val highlight-worker" id="returnBorrowerName">-</strong>
+            </div>
+            <div class="summary-field">
+              <span class="summary-label">Departamento:</span>
+              <span class="summary-val" id="returnBorrowerDept">-</span>
+            </div>
+            <div class="summary-field">
+              <span class="summary-label">Motivo indicado:</span>
+              <span class="summary-val" id="returnReason">-</span>
+            </div>
+            <div class="summary-field">
+              <span class="summary-label">Hora de retirada:</span>
+              <span class="summary-val" id="returnBorrowTime">-</span>
+            </div>
+            <div class="summary-field span-all">
+              <span class="summary-label">Tiempo en préstamo:</span>
+              <span class="summary-val timer-badge" id="returnElapsed">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-card mt-3">
+          <label class="step-label">
+            <span>Observaciones al devolver (Opcional):</span>
+          </label>
+          <input type="text" class="friendly-input" id="returnInputNotes" placeholder="Ej: Puerta cerrada con llave, luces apagadas, todo conforme.">
+        </div>
+
+        <div class="step-card mt-3">
+          <div class="step-label-row">
+            <label class="step-label">
+              <span>Firma digital de devolución (Obligatoria):</span>
+            </label>
+            <button type="button" class="btn-clear-canvas" id="btnClearReturnSig">Borrar firma</button>
+          </div>
+          <div class="canvas-touch-box small-canvas">
+            <canvas id="canvasReturnSignature" width="600" height="120"></canvas>
+            <div class="canvas-placeholder-text">Firme aquí con el dedo</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-bottom-actions">
+        <button type="button" class="btn-dialog-cancel" id="btnCancelReturn">Cancelar</button>
+        <button type="button" class="btn-dialog-confirm-return" id="btnConfirmReturn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span>CONFIRMAR DEVOLUCIÓN</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: JUSTIFICANTE DE AUDITORIA -->
+  <div class="modal-overlay hidden" id="modalSlip">
+    <div class="modal-window modal-sm">
+      <div class="modal-top">
+        <div class="modal-key-banner">
+          <div>
+            <div class="modal-badge-info">JUSTIFICANTE DE AUDITORÍA</div>
+            <h2 id="slipKeyName">CPD / Servidores</h2>
+            <span class="code-badge" id="slipCode">REG-001</span>
+          </div>
+        </div>
+        <button class="modal-close-icon" id="btnCloseSlipModal">&times;</button>
+      </div>
+      <div class="modal-content-scroll" id="slipContent">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="modal-bottom-actions">
+        <button type="button" class="btn-dialog-primary full-width" id="btnCloseSlipBtn">Cerrar Justificante</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AÑADIR/EDITAR LLAVE -->
+  <div class="modal-overlay hidden" id="modalKeyForm">
+    <div class="modal-window modal-sm">
+      <div class="modal-top">
+        <h2 id="keyFormTitle">Añadir Llave</h2>
+        <button class="modal-close-icon" id="btnCloseKeyForm">&times;</button>
+      </div>
+      <div class="modal-content-scroll">
+        <input type="hidden" id="keyFormId" value="0">
+        <div class="form-field">
+          <label>Nombre de la Llave / Sala:</label>
+          <input type="text" class="friendly-input" id="keyFormName" placeholder="Ej: CPD Secundario">
+        </div>
+        <div class="form-field mt-2">
+          <label>Código Identificador:</label>
+          <input type="text" class="friendly-input" id="keyFormCode" placeholder="Ej: LL-CPD-03">
+        </div>
+        <div class="form-field mt-2">
+          <label>Ubicación / Sala:</label>
+          <input type="text" class="friendly-input" id="keyFormLoc" placeholder="Ej: Torre A - Planta 3">
+        </div>
+        <div class="form-field mt-2">
+          <label>Categoría:</label>
+          <select class="friendly-input" id="keyFormCat">
+            <option value="IT / Servidores">IT / Servidores</option>
+            <option value="Almacén">Almacén</option>
+            <option value="Electricidad">Electricidad</option>
+            <option value="Mantenimiento">Mantenimiento</option>
+            <option value="Administración">Administración</option>
+            <option value="Vehículos">Vehículos</option>
+            <option value="Servicios">Servicios</option>
+            <option value="Seguridad">Seguridad</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-bottom-actions">
+        <button type="button" class="btn-dialog-cancel" id="btnCancelKeyForm">Cancelar</button>
+        <button type="button" class="btn-dialog-primary" id="btnSaveKeyForm">Guardar Llave</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AÑADIR PERSONAL -->
+  <div class="modal-overlay hidden" id="modalWorkerForm">
+    <div class="modal-window modal-sm">
+      <div class="modal-top">
+        <h2>Añadir Personal Autorizado</h2>
+        <button class="modal-close-icon" id="btnCloseWorkerForm">&times;</button>
+      </div>
+      <div class="modal-content-scroll">
+        <div class="form-field">
+          <label>Nombre y Apellidos:</label>
+          <input type="text" class="friendly-input" id="workerFormName" placeholder="Ej: Juan Pérez">
+        </div>
+        <div class="form-field mt-2">
+          <label>DNI / Código de Empleado:</label>
+          <input type="text" class="friendly-input" id="workerFormDni" placeholder="Ej: 12345678Z">
+        </div>
+        <div class="form-field mt-2">
+          <label>Departamento:</label>
+          <input type="text" class="friendly-input" id="workerFormDept" placeholder="Ej: Mantenimiento">
+        </div>
+      </div>
+      <div class="modal-bottom-actions">
+        <button type="button" class="btn-dialog-cancel" id="btnCancelWorkerForm">Cancelar</button>
+        <button type="button" class="btn-dialog-primary" id="btnSaveWorkerForm">Guardar Personal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AÑADIR ADMINISTRADOR -->
+  <div class="modal-overlay hidden" id="modalAdminUser">
+    <div class="modal-window modal-sm">
+      <div class="modal-top">
+        <h2>Añadir Administrador</h2>
+        <button class="modal-close-icon" id="btnCloseAdminUserModal">&times;</button>
+      </div>
+      <div class="modal-content-scroll">
+        <div class="form-field">
+          <label>Nombre y Cargo *</label>
+          <input type="text" class="friendly-input" id="adminUserName" placeholder="Ej: Roberto Sánchez (Supervisor)">
+        </div>
+        <div class="form-field mt-2">
+          <label>Rol / Permiso</label>
+          <select id="adminUserRole" class="friendly-select">
+            <option value="Administrador Total">Administrador Total (Control completo)</option>
+            <option value="Supervisor de Turno">Supervisor de Turno (Gestión de llaves y personal)</option>
+          </select>
+        </div>
+        <div class="form-field mt-2">
+          <label>PIN de Acceso (mín. 4 dígitos) *</label>
+          <input type="password" class="friendly-input" id="adminUserPin" maxlength="8" placeholder="••••">
+        </div>
+        <div class="form-field mt-2">
+          <label>Confirmar PIN *</label>
+          <input type="password" class="friendly-input" id="adminUserPinConfirm" maxlength="8" placeholder="••••">
+        </div>
+      </div>
+      <div class="modal-bottom-actions">
+        <button type="button" class="btn-dialog-cancel" id="btnCancelAdminUser">Cancelar</button>
+        <button type="button" class="btn-dialog-primary" id="btnSaveAdminUser">Guardar Administrador</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST FEEDBACK -->
+  <div class="toast-popup hidden" id="toastNotification">
+    <span class="toast-text" id="toastMessage">Operación realizada</span>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
