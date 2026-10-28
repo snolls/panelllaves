@@ -163,6 +163,7 @@ function loadMovements() {
     movements = [];
   }
   renderHistory();
+  renderAdminMovements();
 }
 
 function loadSettings() {
@@ -184,13 +185,22 @@ function loadAdministrators() {
   try {
     if (hasBridge()) {
       const json = window.AndroidBridge.getAdministrators();
-      administrators = JSON.parse(json);
+      administrators = JSON.parse(json).filter(a => a.name !== 'Administrador Principal' && a.name !== 'Roberto Sánchez');
+      if (administrators.length === 0) {
+        administrators = [
+          { id: 1, name: 'José Alejandro Perea García', pin: '1234', role: 'Jefe de Proyecto', created_at: Date.now() },
+          { id: 2, name: 'Alejandro Pérez Soto', pin: '1234', role: 'Coordinador Soporte', created_at: Date.now() },
+          { id: 3, name: 'Manuel Gonzalez Murcia', pin: '1234', role: 'Coordinador Soporte', created_at: Date.now() }
+        ];
+      }
     } else {
       const local = localStorage.getItem('mock_admins');
       if (local) {
-        administrators = JSON.parse(local).filter(a => a.name !== 'Roberto Sánchez' && a.role !== 'Responsable de Seguridad'); if (!administrators.some(a => a.name === 'José Alejandro Perea García')) { administrators = null; }
-        localStorage.setItem('mock_admins', JSON.stringify(administrators));
-      } else {
+        administrators = JSON.parse(local).filter(a => a.name !== 'Administrador Principal' && a.name !== 'Roberto Sánchez' && a.role !== 'Responsable de Seguridad');
+        if (!administrators.some(a => a.name === 'José Alejandro Perea García')) { administrators = null; }
+        if (administrators) localStorage.setItem('mock_admins', JSON.stringify(administrators));
+      }
+      if (!administrators || administrators.length === 0) {
         const defaultPin = localStorage.getItem('mock_admin_pin') || '1234';
         administrators = [
           { id: 1, name: 'José Alejandro Perea García', pin: defaultPin, role: 'Jefe de Proyecto', created_at: Date.now() },
@@ -496,8 +506,7 @@ window.selectQuickWorker = function(name, dept) {
 
   const pinInput = document.getElementById('borrowInputPin');
   if (pinInput) {
-    pinInput.value = '';
-    pinInput.focus();
+    pinInput.value = '1234';
   }
 };
 
@@ -511,7 +520,6 @@ function confirmBorrow() {
 
   if (!name) {
     showToast('Por favor, indica tu nombre o toca tu ficha rápida', true);
-    document.getElementById('borrowInputName').focus();
     return;
   }
 
@@ -521,27 +529,23 @@ function confirmBorrow() {
     const expectedPin = worker.pin || '1234';
     if (!pin) {
       showToast('Por favor, introduce tu código PIN personal (defecto: 1234)', true);
-      var pinBorrowEl = document.getElementById('borrowInputPin'); if (pinBorrowEl) pinBorrowEl.focus();
       return;
     }
     if (hasBridge()) {
       const valid = window.AndroidBridge.verifyWorkerNamePin(name, pin);
       if (!valid) {
         showToast('Código PIN incorrecto para ' + name, true);
-        var pinBorrowEl = document.getElementById('borrowInputPin'); if (pinBorrowEl) pinBorrowEl.focus();
         return;
       }
     } else {
       if (pin !== expectedPin) {
         showToast('Código PIN incorrecto para ' + name, true);
-        var pinBorrowEl = document.getElementById('borrowInputPin'); if (pinBorrowEl) pinBorrowEl.focus();
         return;
       }
     }
   } else {
     if (!pin || pin.length < 4) {
       showToast('Por favor, define un código PIN de al menos 4 dígitos', true);
-      var pinBorrowEl = document.getElementById('borrowInputPin'); if (pinBorrowEl) pinBorrowEl.focus();
       return;
     }
   }
@@ -618,7 +622,7 @@ window.openReturnModal = function(keyId) {
 
   document.getElementById('returnInputNotes').value = '';
   const pinInput = document.getElementById('returnInputPin');
-  if (pinInput) pinInput.value = '';
+  if (pinInput) pinInput.value = '1234';
   clearReturnSignature();
 
   document.getElementById('modalReturn').classList.remove('hidden');
@@ -630,7 +634,6 @@ function confirmReturn() {
   var pinReturnEl = document.getElementById('returnInputPin'); var pin = (pinReturnEl && pinReturnEl.value) ? pinReturnEl.value.trim() : '';
   if (!pin) {
     showToast('Por favor, introduce tu PIN personal para confirmar la entrega (defecto: 1234)', true);
-    var pinReturnEl = document.getElementById('returnInputPin'); if (pinReturnEl) pinReturnEl.focus();
     return;
   }
 
@@ -652,7 +655,6 @@ function confirmReturn() {
 
   if (!pinValid) {
     showToast('Código PIN incorrecto para confirmar la entrega', true);
-    var pinReturnEl = document.getElementById('returnInputPin'); if (pinReturnEl) pinReturnEl.focus();
     return;
   }
 
@@ -1008,8 +1010,16 @@ function verifyPin() {
     if (nameEl) nameEl.textContent = currentAdminUser.name;
     if (roleEl) roleEl.textContent = currentAdminUser.role || 'Supervisor';
 
-    document.getElementById('adminLockScreen').classList.add('hidden');
-    document.getElementById('adminDashboard').classList.remove('hidden');
+    const lockScreen = document.getElementById('adminLockScreen');
+    const dashboard = document.getElementById('adminDashboard');
+    if (lockScreen) {
+      lockScreen.classList.add('hidden');
+      lockScreen.style.display = 'none';
+    }
+    if (dashboard) {
+      dashboard.classList.remove('hidden');
+      dashboard.style.display = 'block';
+    }
 
     applyRolePermissions(currentAdminUser.role);
 
@@ -1035,8 +1045,18 @@ function lockAdmin() {
   const searchInput = document.getElementById('inputSearchAdmin');
   if (searchInput) searchInput.value = '';
   updatePinDots();
-  document.getElementById('adminDashboard').classList.add('hidden');
-  document.getElementById('adminLockScreen').classList.remove('hidden');
+
+  const lockScreen = document.getElementById('adminLockScreen');
+  const dashboard = document.getElementById('adminDashboard');
+  if (dashboard) {
+    dashboard.classList.add('hidden');
+    dashboard.style.display = 'none';
+  }
+  if (lockScreen) {
+    lockScreen.classList.remove('hidden');
+    lockScreen.style.display = 'flex';
+  }
+
   loadAdministrators();
   renderAdminLoginChips();
 }
@@ -1169,8 +1189,8 @@ function renderAdminMovements() {
   const list = document.getElementById('adminMovementsList');
   if (!list) return;
 
-  if (movements.length === 0) {
-    list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-muted);">El registro de movimientos está actualmente vacío.</div>`;
+  if (!movements || movements.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:36px;color:var(--text-muted);font-size:1rem;">El registro de movimientos está actualmente vacío. Realiza una retirada o entrega de llave para generar actividad.</div>`;
     return;
   }
 
@@ -1179,15 +1199,22 @@ function renderAdminMovements() {
   list.innerHTML = movements.map((m, idx) => {
     const regId = `REG-${String(movements.length - idx).padStart(3, '0')}`;
     const dateStr = m.borrow_time ? new Date(m.borrow_time).toLocaleString('es-ES') : '-';
+    const retDateStr = m.return_time ? new Date(m.return_time).toLocaleString('es-ES') : 'En curso';
+    const isReturned = (m.status === 'RETURNED');
     return `
-      <div class="admin-record-card">
+      <div class="admin-record-card" style="padding:16px 20px;margin-bottom:12px;">
         <div class="record-main">
-          <h4>${escapeHtml(m.key_name)} <span class="card-code-pill">${escapeHtml(m.key_code)}</span> <span class="td-id-badge">${regId}</span></h4>
-          <p>👤 <strong>${escapeHtml(m.borrower_name)}</strong> (${escapeHtml(m.borrower_dept || '-')}) • 📅 ${dateStr} • Estado: ${m.status === 'RETURNED' ? 'Devuelta al panel' : 'En uso activo'}</p>
+          <h4 style="font-size:1.1rem;margin-bottom:6px;">${escapeHtml(m.key_name)} <span class="card-code-pill">${escapeHtml(m.key_code)}</span> <span class="td-id-badge">${regId}</span></h4>
+          <p style="font-size:0.92rem;color:var(--text-muted);line-height:1.5;">
+            👤 <strong>${escapeHtml(m.borrower_name)}</strong> (${escapeHtml(m.borrower_dept || '-')}) • 
+            📅 Retirada: <strong>${dateStr}</strong> • 
+            🔄 Devolución: <strong>${retDateStr}</strong> • 
+            Estado: <span class="status-chip ${isReturned ? 'chip-status-avail' : 'chip-status-used'}" style="display:inline-flex;padding:3px 10px;font-size:0.75rem;">${isReturned ? 'Devuelta' : 'En préstamo'}</span>
+          </p>
         </div>
         ${canDelete ? `
         <div class="record-actions">
-          <button class="btn-action-outline btn-action-delete" onclick="adminDeleteMovement(${m.id})">Eliminar</button>
+          <button class="btn-action-outline btn-action-delete" style="padding:8px 14px;font-size:0.85rem;" onclick="adminDeleteMovement(${m.id})">Eliminar</button>
         </div>` : ''}
       </div>
     `;
@@ -1361,6 +1388,12 @@ function initNavigation() {
       document.querySelectorAll('.admin-tab-content').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
       safeClass(btn.dataset.subtab, 'add', 'active');
+      if (btn.dataset.subtab === 'adminHistory') {
+        loadMovements();
+      }
+      if (btn.dataset.subtab === 'adminKeys') renderAdminKeys();
+      if (btn.dataset.subtab === 'adminWorkers') renderAdminWorkers();
+      if (btn.dataset.subtab === 'adminUsers') renderAdminUsers();
     });
   });
 
@@ -1559,6 +1592,40 @@ function initModals() {
       else showToast(res.message || 'Error exportando CSV', true);
     } else {
       exportCsvMock();
+    }
+  });
+
+  // Exportar Catálogo Llaves CSV
+  safeOn('btnAdminExportKeysCsv', 'click', () => {
+    if (!isAuthenticatedAdmin) {
+      showToast('Acceso restringido: Solo los administradores pueden exportar el catálogo', true);
+      return;
+    }
+    vibrate(30);
+    if (hasBridge()) {
+      const resStr = window.AndroidBridge.exportKeysCsv();
+      const res = JSON.parse(resStr);
+      if (res.success) showToast(res.message);
+      else showToast(res.message || 'Error exportando catálogo', true);
+    } else {
+      exportKeysMockCsv();
+    }
+  });
+
+  // Exportar Supervisores y Personal CSV
+  safeOn('btnAdminExportAdminsCsv', 'click', () => {
+    if (!isAuthenticatedAdmin) {
+      showToast('Acceso restringido: Solo los administradores pueden exportar personal', true);
+      return;
+    }
+    vibrate(30);
+    if (hasBridge()) {
+      const resStr = window.AndroidBridge.exportAdministratorsCsv();
+      const res = JSON.parse(resStr);
+      if (res.success) showToast(res.message);
+      else showToast(res.message || 'Error exportando personal', true);
+    } else {
+      exportAdminsMockCsv();
     }
   });
 
@@ -1952,15 +2019,63 @@ function saveMockKeys() {
 }
 
 function exportCsvMock() {
-  let csv = "\uFEFFID;LLAVE;CODIGO;RESPONSABLE;DEPARTAMENTO;MOTIVO;FECHA_RETIRADA;FECHA_DEVOLUCION;ESTADO\n";
+  let csv = "\uFEFF=== HISTORIAL DE MOVIMIENTOS Y REGISTROS ===\n";
+  csv += "ID;LLAVE;CODIGO;RESPONSABLE;DEPARTAMENTO;MOTIVO;FECHA_RETIRADA;FECHA_DEVOLUCION;ESTADO\n";
   movements.forEach((m, idx) => {
     csv += `"REG-${String(movements.length - idx).padStart(3, '0')}";"${m.key_name}";"${m.key_code}";"${m.borrower_name}";"${m.borrower_dept || ''}";"${m.reason || ''}";"${m.borrow_time || ''}";"${m.return_time || ''}";"${m.status}"\n`;
   });
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+
+  csv += "\n=== CATALOGO DE LLAVES DEL EDIFICIO ===\n";
+  csv += "ID;NOMBRE;CODIGO;UBICACION;CATEGORIA;ESTADO;RESPONSABLE_ACTUAL\n";
+  keys.forEach(k => {
+    csv += `"${k.id}";"${k.name}";"${k.code}";"${k.location || ''}";"${k.category || ''}";"${k.status}";"${k.current_borrower_name || ''}"\n`;
+  });
+
+  csv += "\n=== SUPERVISORES Y RESPONSABLES ===\n";
+  csv += "ID;NOMBRE;ROL\n";
+  administrators.forEach(a => {
+    csv += `"${a.id}";"${a.name}";"${a.role || 'Supervisor'}"\n`;
+  });
+
+  csv += "\n=== PERSONAL TECNICO REGISTRADO ===\n";
+  csv += "ID;NOMBRE;LDAP;PERFIL_DEPARTAMENTO\n";
+  workers.forEach(w => {
+    csv += `"${w.id}";"${w.name}";"${w.dni || ''}";"${w.department || ''}"\n`;
+  });
+
+  downloadCsvBlob(csv, `informe_completo_llaves_${Date.now()}.csv`);
+  showToast('Informe completo CSV descargado');
+}
+
+function exportKeysMockCsv() {
+  let csv = "\uFEFFID;NOMBRE_LLAVE;CODIGO;UBICACION;CATEGORIA;ESTADO;RESPONSABLE_ACTUAL\n";
+  keys.forEach(k => {
+    csv += `"${k.id}";"${k.name}";"${k.code}";"${k.location || ''}";"${k.category || ''}";"${k.status}";"${k.current_borrower_name || ''}"\n`;
+  });
+  downloadCsvBlob(csv, `catalogo_llaves_${Date.now()}.csv`);
+  showToast('Catálogo de llaves CSV descargado');
+}
+
+function exportAdminsMockCsv() {
+  let csv = "\uFEFF=== SUPERVISORES Y RESPONSABLES ===\n";
+  csv += "ID;NOMBRE;ROL\n";
+  administrators.forEach(a => {
+    csv += `"${a.id}";"${a.name}";"${a.role || 'Supervisor'}"\n`;
+  });
+  csv += "\n=== PERSONAL TECNICO REGISTRADO ===\n";
+  csv += "ID;NOMBRE;LDAP;PERFIL_DEPARTAMENTO\n";
+  workers.forEach(w => {
+    csv += `"${w.id}";"${w.name}";"${w.dni || ''}";"${w.department || ''}"\n`;
+  });
+  downloadCsvBlob(csv, `supervisores_personal_${Date.now()}.csv`);
+  showToast('Supervisores y personal CSV descargado');
+}
+
+function downloadCsvBlob(content, filename) {
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `registro_llaves_${Date.now()}.csv`;
+  a.download = filename;
   a.click();
-  showToast('Archivo CSV descargado con éxito');
 }

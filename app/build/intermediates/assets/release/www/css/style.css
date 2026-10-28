@@ -83,15 +83,16 @@ body.kiosk-theme {
    HEADER
    ======================================================== */
 .app-header {
-  height: 72px;
-  background: rgba(11, 17, 32, 0.72);
+  min-height: 84px;
+  height: auto;
+  background: rgba(11, 17, 32, 0.88);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  padding: 18px 28px 12px 28px;
   flex-shrink: 0;
   box-shadow: 0 4px 25px rgba(0, 0, 0, 0.5);
   z-index: 50;
@@ -448,8 +449,8 @@ body.kiosk-theme {
    ======================================================== */
 .keys-grid-container {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
   padding-bottom: 30px;
 }
 
@@ -656,9 +657,9 @@ body.kiosk-theme {
   justify-content: center;
   gap: 10px;
   width: 100%;
-  height: 48px;
+  height: 52px;
   border-radius: var(--radius-sm);
-  font-size: 0.94rem;
+  font-size: 1.02rem;
   font-weight: 800;
   border: none;
   cursor: pointer;
@@ -1309,17 +1310,16 @@ body.kiosk-theme {
   border-radius: var(--radius-full);
 }
 
-/* ========================================================
-   ADMIN: PIN & SETTINGS
-   ======================================================== */
-.admin-lock-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
+/* UTILITY HIDDEN CLASS */
+.hidden {
+  display: none !important;
 }
 
-/* ADMIN AUTH SCREEN (2-COLUMN DIRECTORY + KEYPAD) */
+.admin-lock-wrapper.hidden,
+#adminLockScreen.hidden {
+  display: none !important;
+}
+
 .admin-lock-wrapper {
   display: flex;
   align-items: center;
@@ -1654,8 +1654,9 @@ body.kiosk-theme {
 }
 
 /* ADMIN DASHBOARD */
-.admin-unlocked-dashboard.hidden {
-  display: none;
+.admin-unlocked-dashboard.hidden,
+#adminDashboard.hidden {
+  display: none !important;
 }
 
 .admin-top-bar {
@@ -2229,18 +2230,15 @@ button, .chip-item, .pill-btn, .admin-card-item {
 /* Tablet Landscape (< 1120px) */
 @media (max-width: 1120px) {
   .app-header {
-    padding: 0 16px;
-    gap: 10px;
+    padding: 16px 20px 12px 20px;
+    gap: 12px;
   }
   .brand-tag {
     display: none;
   }
-  .stats-group {
-    display: none;
-  }
   .nav-segment-btn {
-    padding: 8px 12px;
-    font-size: 0.82rem;
+    padding: 10px 16px;
+    font-size: 0.92rem;
   }
 }
 
@@ -2248,10 +2246,10 @@ button, .chip-item, .pill-btn, .admin-card-item {
 @media (max-width: 860px) {
   .app-header {
     height: auto;
-    min-height: 60px;
-    padding: 10px 14px;
+    min-height: 70px;
+    padding: 14px 16px;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
   }
   .header-brand {
     order: 1;
@@ -2262,15 +2260,15 @@ button, .chip-item, .pill-btn, .admin-card-item {
   .header-clock-widget {
     order: 3;
     width: 100%;
-    margin-top: 4px;
-    padding: 4px 10px;
+    margin-top: 6px;
+    padding: 6px 12px;
   }
   .clock-digits {
-    font-size: 1.15rem;
+    font-size: 1.3rem;
   }
   .view-toolbar {
-    margin-bottom: 14px;
-    gap: 10px;
+    margin-bottom: 16px;
+    gap: 12px;
   }
   .toolbar-left, .toolbar-right {
     width: 100%;
@@ -2289,66 +2287,72 @@ button, .chip-item, .pill-btn, .admin-card-item {
   .admin-directory-pane {
     border-right: none;
     border-bottom: 1px solid var(--border-light);
-    max-height: 220px;
+    max-height: 240px;
   }
   .admin-pin-pane {
-    padding: 18px 14px;
+    padding: 20px 16px;
   }
   .modern-table th, .modern-table td {
-    padding: 10px 12px;
-    font-size: 0.82rem;
+    padding: 12px 14px;
+    font-size: 0.88rem;
   }
 }
 
-/* Tablet Height Adaptations (landscape on MediaPad T5: height ~600-800px) */
+/* Tablet Height Adaptations (landscape on MediaPad T5: height ~800px) */
 @media (max-height: 800px) {
   .modal-window {
     max-height: 94vh;
   }
   .modal-top {
-    padding: 10px 16px;
+    padding: 14px 20px;
   }
   .modal-key-banner h2 {
-    font-size: 1.05rem;
+    font-size: 1.2rem;
   }
   .modal-key-icon-box {
-    width: 36px;
-    height: 36px;
+    width: 42px;
+    height: 42px;
   }
   .modal-content-scroll {
-    padding: 10px 16px;
+    padding: 14px 20px;
   }
   .worker-chips-container {
-    max-height: 90px;
+    max-height: 120px;
+    padding: 8px;
+  }
+  .chip-item {
+    padding: 6px 12px;
+    font-size: 0.82rem;
   }
   .canvas-touch-box {
-    height: 125px;
+    height: 155px;
   }
   .canvas-touch-box.small-canvas {
-    height: 100px;
+    height: 120px;
   }
   .modal-bottom-actions {
-    padding: 8px 16px;
+    padding: 12px 20px;
   }
   .btn-dialog-cancel,
   .btn-dialog-confirm-borrow,
   .btn-dialog-confirm-return {
-    height: 42px;
-    font-size: 0.88rem;
+    height: 50px;
+    font-size: 1rem;
+    font-weight: 800;
   }
   .step-card {
-    padding: 8px 12px;
+    padding: 12px 16px;
   }
   .step-label {
-    font-size: 0.84rem;
+    font-size: 0.92rem;
   }
   .friendly-input {
-    padding: 8px 10px;
-    font-size: 0.85rem;
+    padding: 10px 14px;
+    font-size: 0.92rem;
   }
   .pin-key-btn {
-    height: 44px;
-    font-size: 1.1rem;
+    height: 48px;
+    font-size: 1.2rem;
   }
 }
 

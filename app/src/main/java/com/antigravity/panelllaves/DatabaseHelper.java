@@ -12,7 +12,7 @@ import org.json.JSONObject;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "key_control.db";
-    private static final int DATABASE_VERSION = 7;
+    private static final int DATABASE_VERSION = 8;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -78,18 +78,30 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "role TEXT DEFAULT 'Administrador', " +
                 "created_at INTEGER)");
 
-        ContentValues adminCv = new ContentValues();
-        adminCv.put("name", "Administrador Principal");
-        adminCv.put("pin", "1234");
-        adminCv.put("role", "Administrador Total");
-        adminCv.put("created_at", System.currentTimeMillis());
-        db.insert("administrators", null, adminCv);
+        // Seed real coordinators as administrators
+        insertInitialAdmin(db, "José Alejandro Perea García", "1234", "Jefe de Proyecto");
+        insertInitialAdmin(db, "Alejandro Pérez Soto", "1234", "Coordinador Soporte");
+        insertInitialAdmin(db, "Manuel Gonzalez Murcia", "1234", "Coordinador Soporte");
 
         // Seed default keys
         seedKeys(db);
 
         // Seed default workers
         seedWorkers(db);
+    }
+
+    public void insertInitialAdmin(SQLiteDatabase db, String name, String pin, String role) {
+        Cursor c = db.rawQuery("SELECT id FROM administrators WHERE name = ?", new String[]{name});
+        boolean exists = c != null && c.moveToFirst();
+        if (c != null) c.close();
+        if (!exists) {
+            ContentValues cv = new ContentValues();
+            cv.put("name", name);
+            cv.put("pin", pin);
+            cv.put("role", role);
+            cv.put("created_at", System.currentTimeMillis());
+            db.insert("administrators", null, cv);
+        }
     }
 
     private void seedKeys(SQLiteDatabase db) {
@@ -265,6 +277,20 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 seedKeys(db);
             } catch (Exception ignored) {}
         }
+        if (oldVersion < 8) {
+            syncDefaultData(db);
+        }
+    }
+
+    public void syncDefaultData(SQLiteDatabase db) {
+        try {
+            db.execSQL("DELETE FROM administrators WHERE name IN ('Administrador Principal', 'Roberto Sánchez')");
+            insertInitialAdmin(db, "José Alejandro Perea García", "1234", "Jefe de Proyecto");
+            insertInitialAdmin(db, "Alejandro Pérez Soto", "1234", "Coordinador Soporte");
+            insertInitialAdmin(db, "Manuel Gonzalez Murcia", "1234", "Coordinador Soporte");
+            seedWorkers(db);
+            seedKeys(db);
+        } catch (Exception ignored) {}
     }
 
     // Helper: Cursor to JSON Array

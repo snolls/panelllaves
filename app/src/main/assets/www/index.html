@@ -315,9 +315,15 @@
               <h3>Catálogo de Llaves del Edificio</h3>
               <p>Organiza los accesos a salas técnicas, almacenes y oficinas</p>
             </div>
-            <button class="btn-action-primary" id="btnOpenAddKey">
-              <span>+ Nueva Llave</span>
-            </button>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <button class="btn-tool btn-tool-primary" id="btnAdminExportKeysCsv" title="Exportar catálogo de llaves a CSV">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Exportar Llaves CSV</span>
+              </button>
+              <button class="btn-action-primary" id="btnOpenAddKey">
+                <span>+ Nueva Llave</span>
+              </button>
+            </div>
           </div>
           <div class="admin-items-grid" id="adminKeysList"></div>
         </div>
@@ -369,15 +375,15 @@
             <div class="pin-change-layout">
               <div class="form-field">
                 <label>PIN Actual:</label>
-                <input type="password" class="friendly-input" id="inputCurrentPin" maxlength="8" placeholder="••••">
+                <input type="password" inputmode="numeric" pattern="[0-9]*" class="friendly-input" id="inputCurrentPin" maxlength="8" placeholder="••••">
               </div>
               <div class="form-field">
                 <label>Nuevo PIN (mín. 4 dígitos):</label>
-                <input type="password" class="friendly-input" id="inputNewPin" maxlength="8" placeholder="••••">
+                <input type="password" inputmode="numeric" pattern="[0-9]*" class="friendly-input" id="inputNewPin" maxlength="8" placeholder="••••">
               </div>
               <div class="form-field">
                 <label>Repetir Nuevo PIN:</label>
-                <input type="password" class="friendly-input" id="inputConfirmPin" maxlength="8" placeholder="••••">
+                <input type="password" inputmode="numeric" pattern="[0-9]*" class="friendly-input" id="inputConfirmPin" maxlength="8" placeholder="••••">
               </div>
               <button class="btn-action-primary" id="btnSaveNewPin">Actualizar PIN</button>
             </div>
@@ -418,9 +424,15 @@
               <h3>Supervisores con Acceso</h3>
               <p>Compañeros autorizados a gestionar la tablet y cambiar configuraciones</p>
             </div>
-            <button class="btn-action-primary" id="btnOpenAddAdmin">
-              <span>+ Añadir Supervisor</span>
-            </button>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <button class="btn-tool btn-tool-primary" id="btnAdminExportAdminsCsv" title="Exportar supervisores y técnicos a CSV">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Exportar Supervisores CSV</span>
+              </button>
+              <button class="btn-action-primary" id="btnOpenAddAdmin">
+                <span>+ Añadir Supervisor</span>
+              </button>
+            </div>
           </div>
           <div class="admin-items-grid" id="adminUsersList">
             <!-- Administrators rendered dynamically -->
@@ -733,11 +745,11 @@
         </div>
         <div class="form-field mt-2">
           <label>PIN de Acceso (mín. 4 dígitos) *</label>
-          <input type="password" class="friendly-input" id="adminUserPin" maxlength="8" placeholder="••••">
+          <input type="password" inputmode="numeric" pattern="[0-9]*" class="friendly-input" id="adminUserPin" maxlength="8" placeholder="••••">
         </div>
         <div class="form-field mt-2">
           <label>Confirmar PIN *</label>
-          <input type="password" class="friendly-input" id="adminUserPinConfirm" maxlength="8" placeholder="••••">
+          <input type="password" inputmode="numeric" pattern="[0-9]*" class="friendly-input" id="adminUserPinConfirm" maxlength="8" placeholder="••••">
         </div>
       </div>
       <div class="modal-bottom-actions">

@@ -663,24 +663,25 @@ public class WebAppInterface {
         JSONObject res = new JSONObject();
         try {
             SQLiteDatabase db = dbHelper.getReadableDatabase();
-            Cursor cursor = db.rawQuery("SELECT id, key_name, key_code, borrower_name, borrower_dept, reason, borrow_time, return_time, return_notes, status FROM movements ORDER BY id DESC", null);
-
             File exportDir = new File(activity.getCacheDir(), "exports");
             if (!exportDir.exists()) exportDir.mkdirs();
 
             SimpleDateFormat sdfFile = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault());
-            String fileName = "registro_llaves_" + sdfFile.format(new Date()) + ".csv";
+            String fileName = "informe_completo_llaves_" + sdfFile.format(new Date()) + ".csv";
             File csvFile = new File(exportDir, fileName);
 
             FileOutputStream fos = new FileOutputStream(csvFile);
             OutputStreamWriter osw = new OutputStreamWriter(fos, StandardCharsets.UTF_8);
+            SimpleDateFormat sdfDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
 
             // BOM for UTF-8 in Excel
             osw.write("\uFEFF");
+
+            // 1. HISTORIAL DE MOVIMIENTOS
+            osw.write("=== HISTORIAL DE MOVIMIENTOS Y REGISTROS ===\n");
             osw.write("ID;LLAVE;CODIGO;RESPONSABLE;DEPARTAMENTO;MOTIVO;FECHA_RETIRADA;FECHA_DEVOLUCION;DURACION_MIN;ESTADO;NOTAS\n");
 
-            SimpleDateFormat sdfDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
-
+            Cursor cursor = db.rawQuery("SELECT id, key_name, key_code, borrower_name, borrower_dept, reason, borrow_time, return_time, return_notes, status FROM movements ORDER BY id DESC", null);
             while (cursor.moveToNext()) {
                 long id = cursor.getLong(0);
                 String keyName = cursor.getString(1);
@@ -713,21 +714,89 @@ public class WebAppInterface {
                 ));
             }
             cursor.close();
+
+            // 2. CATALOGO DE LLAVES
+            osw.write("\n=== CATALOGO DE LLAVES DEL EDIFICIO ===\n");
+            osw.write("ID;NOMBRE_LLAVE;CODIGO;UBICACION;CATEGORIA;ESTADO;RESPONSABLE_ACTUAL;DEPARTAMENTO;MOTIVO;FECHA_PRESTAMO\n");
+            Cursor cKeys = db.rawQuery("SELECT id, name, code, location, category, status, current_borrower_name, current_borrower_dept, current_reason, current_borrow_time FROM keys WHERE is_active = 1 ORDER BY id ASC", null);
+            while (cKeys.moveToNext()) {
+                long id = cKeys.getLong(0);
+                String name = cKeys.getString(1);
+                String code = cKeys.getString(2);
+                String loc = cKeys.getString(3);
+                String cat = cKeys.getString(4);
+                String status = cKeys.getString(5);
+                String bName = cKeys.getString(6);
+                String bDept = cKeys.getString(7);
+                String bReason = cKeys.getString(8);
+                long bTime = cKeys.getLong(9);
+                String bDateStr = bTime > 0 ? sdfDate.format(new Date(bTime)) : "";
+
+                osw.write(String.format(Locale.getDefault(),
+                        "\"%d\";\"%s\";\"%s\";\"%s\";\"%s\";\"%s\";\"%s\";\"%s\";\"%s\";\"%s\"\n",
+                        id,
+                        escapeCsv(name),
+                        escapeCsv(code),
+                        escapeCsv(loc),
+                        escapeCsv(cat),
+                        status,
+                        escapeCsv(bName),
+                        escapeCsv(bDept),
+                        escapeCsv(bReason),
+                        bDateStr
+                ));
+            }
+            cKeys.close();
+
+            // 3. ADMINISTRADORES Y SUPERVISORES
+            osw.write("\n=== SUPERVISORES Y RESPONSABLES ===\n");
+            osw.write("ID;NOMBRE;ROL;FECHA_ALTA\n");
+            Cursor cAdms = db.rawQuery("SELECT id, name, role, created_at FROM administrators ORDER BY id ASC", null);
+            while (cAdms.moveToNext()) {
+                long id = cAdms.getLong(0);
+                String name = cAdms.getString(1);
+                String role = cAdms.getString(2);
+                long cTime = cAdms.getLong(3);
+                String cDateStr = cTime > 0 ? sdfDate.format(new Date(cTime)) : "";
+
+                osw.write(String.format(Locale.getDefault(),
+                        "\"%d\";\"%s\";\"%s\";\"%s\"\n",
+                        id,
+                        escapeCsv(name),
+                        escapeCsv(role),
+                        cDateStr
+                ));
+            }
+            cAdms.close();
+
+            // 4. PERSONAL TECNICO
+            osw.write("\n=== PERSONAL TECNICO REGISTRADO ===\n");
+            osw.write("ID;NOMBRE;LDAP;PERFIL_DEPARTAMENTO\n");
+            Cursor cWorkers = db.rawQuery("SELECT id, name, dni, department FROM workers WHERE is_active = 1 ORDER BY id ASC", null);
+            while (cWorkers.moveToNext()) {
+                long id = cWorkers.getLong(0);
+                String name = cWorkers.getString(1);
+                String ldap = cWorkers.getString(2);
+                String dept = cWorkers.getString(3);
+
+                osw.write(String.format(Locale.getDefault(),
+                        "\"%d\";\"%s\";\"%s\";\"%s\"\n",
+                        id,
+                        escapeCsv(name),
+                        escapeCsv(ldap),
+                        escapeCsv(dept)
+                ));
+            }
+            cWorkers.close();
+
             osw.flush();
             osw.close();
 
-            // Share Intent
-            Uri uri = FileProvider.getUriForFile(activity, activity.getPackageName() + ".fileprovider", csvFile);
-            Intent sendIntent = new Intent(Intent.ACTION_SEND);
-            sendIntent.setType("text/csv");
-            sendIntent.putExtra(Intent.EXTRA_STREAM, uri);
-            sendIntent.putExtra(Intent.EXTRA_SUBJECT, "Exportación Registro de Llaves");
-            sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            activity.startActivity(Intent.createChooser(sendIntent, "Exportar Registro CSV"));
+            shareCsv(csvFile, "Exportar Informe Completo", "Informe Completo Registro de Llaves");
 
             res.put("success", true);
             res.put("path", csvFile.getAbsolutePath());
-            res.put("message", "Archivo generado con éxito: " + fileName);
+            res.put("message", "Informe completo generado: " + fileName);
         } catch (Exception e) {
             try {
                 res.put("success", false);
@@ -735,6 +804,155 @@ public class WebAppInterface {
             } catch (Exception ignored) {}
         }
         return res.toString();
+    }
+
+    @JavascriptInterface
+    public String exportKeysCsv() {
+        JSONObject res = new JSONObject();
+        try {
+            SQLiteDatabase db = dbHelper.getReadableDatabase();
+            File exportDir = new File(activity.getCacheDir(), "exports");
+            if (!exportDir.exists()) exportDir.mkdirs();
+
+            SimpleDateFormat sdfFile = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault());
+            String fileName = "catalogo_llaves_" + sdfFile.format(new Date()) + ".csv";
+            File csvFile = new File(exportDir, fileName);
+
+            FileOutputStream fos = new FileOutputStream(csvFile);
+            OutputStreamWriter osw = new OutputStreamWriter(fos, StandardCharsets.UTF_8);
+            SimpleDateFormat sdfDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+
+            osw.write("\uFEFF");
+            osw.write("ID;NOMBRE_LLAVE;CODIGO;UBICACION;CATEGORIA;ESTADO;RESPONSABLE_ACTUAL;DEPARTAMENTO;MOTIVO;FECHA_PRESTAMO\n");
+
+            Cursor cKeys = db.rawQuery("SELECT id, name, code, location, category, status, current_borrower_name, current_borrower_dept, current_reason, current_borrow_time FROM keys WHERE is_active = 1 ORDER BY id ASC", null);
+            while (cKeys.moveToNext()) {
+                long id = cKeys.getLong(0);
+                String name = cKeys.getString(1);
+                String code = cKeys.getString(2);
+                String loc = cKeys.getString(3);
+                String cat = cKeys.getString(4);
+                String status = cKeys.getString(5);
+                String bName = cKeys.getString(6);
+                String bDept = cKeys.getString(7);
+                String bReason = cKeys.getString(8);
+                long bTime = cKeys.getLong(9);
+                String bDateStr = bTime > 0 ? sdfDate.format(new Date(bTime)) : "";
+
+                osw.write(String.format(Locale.getDefault(),
+                        "\"%d\";\"%s\";\"%s\";\"%s\";\"%s\";\"%s\";\"%s\";\"%s\";\"%s\";\"%s\"\n",
+                        id,
+                        escapeCsv(name),
+                        escapeCsv(code),
+                        escapeCsv(loc),
+                        escapeCsv(cat),
+                        status,
+                        escapeCsv(bName),
+                        escapeCsv(bDept),
+                        escapeCsv(bReason),
+                        bDateStr
+                ));
+            }
+            cKeys.close();
+            osw.flush();
+            osw.close();
+
+            shareCsv(csvFile, "Exportar Catálogo Llaves", "Catálogo Llaves");
+
+            res.put("success", true);
+            res.put("path", csvFile.getAbsolutePath());
+            res.put("message", "Catálogo de llaves exportado: " + fileName);
+        } catch (Exception e) {
+            try {
+                res.put("success", false);
+                res.put("message", e.getMessage());
+            } catch (Exception ignored) {}
+        }
+        return res.toString();
+    }
+
+    @JavascriptInterface
+    public String exportAdministratorsCsv() {
+        JSONObject res = new JSONObject();
+        try {
+            SQLiteDatabase db = dbHelper.getReadableDatabase();
+            File exportDir = new File(activity.getCacheDir(), "exports");
+            if (!exportDir.exists()) exportDir.mkdirs();
+
+            SimpleDateFormat sdfFile = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault());
+            String fileName = "supervisores_personal_" + sdfFile.format(new Date()) + ".csv";
+            File csvFile = new File(exportDir, fileName);
+
+            FileOutputStream fos = new FileOutputStream(csvFile);
+            OutputStreamWriter osw = new OutputStreamWriter(fos, StandardCharsets.UTF_8);
+            SimpleDateFormat sdfDate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+
+            osw.write("\uFEFF");
+            osw.write("=== SUPERVISORES Y RESPONSABLES ===\n");
+            osw.write("ID;NOMBRE;ROL;FECHA_ALTA\n");
+
+            Cursor cAdms = db.rawQuery("SELECT id, name, role, created_at FROM administrators ORDER BY id ASC", null);
+            while (cAdms.moveToNext()) {
+                long id = cAdms.getLong(0);
+                String name = cAdms.getString(1);
+                String role = cAdms.getString(2);
+                long cTime = cAdms.getLong(3);
+                String cDateStr = cTime > 0 ? sdfDate.format(new Date(cTime)) : "";
+
+                osw.write(String.format(Locale.getDefault(),
+                        "\"%d\";\"%s\";\"%s\";\"%s\"\n",
+                        id,
+                        escapeCsv(name),
+                        escapeCsv(role),
+                        cDateStr
+                ));
+            }
+            cAdms.close();
+
+            osw.write("\n=== PERSONAL TECNICO REGISTRADO ===\n");
+            osw.write("ID;NOMBRE;LDAP;PERFIL_DEPARTAMENTO\n");
+            Cursor cWorkers = db.rawQuery("SELECT id, name, dni, department FROM workers WHERE is_active = 1 ORDER BY id ASC", null);
+            while (cWorkers.moveToNext()) {
+                long id = cWorkers.getLong(0);
+                String name = cWorkers.getString(1);
+                String ldap = cWorkers.getString(2);
+                String dept = cWorkers.getString(3);
+
+                osw.write(String.format(Locale.getDefault(),
+                        "\"%d\";\"%s\";\"%s\";\"%s\"\n",
+                        id,
+                        escapeCsv(name),
+                        escapeCsv(ldap),
+                        escapeCsv(dept)
+                ));
+            }
+            cWorkers.close();
+
+            osw.flush();
+            osw.close();
+
+            shareCsv(csvFile, "Exportar Supervisores y Personal", "Supervisores y Personal Técnico");
+
+            res.put("success", true);
+            res.put("path", csvFile.getAbsolutePath());
+            res.put("message", "Personal y supervisores exportados: " + fileName);
+        } catch (Exception e) {
+            try {
+                res.put("success", false);
+                res.put("message", e.getMessage());
+            } catch (Exception ignored) {}
+        }
+        return res.toString();
+    }
+
+    private void shareCsv(File csvFile, String chooserTitle, String subject) {
+        Uri uri = FileProvider.getUriForFile(activity, activity.getPackageName() + ".fileprovider", csvFile);
+        Intent sendIntent = new Intent(Intent.ACTION_SEND);
+        sendIntent.setType("text/csv");
+        sendIntent.putExtra(Intent.EXTRA_STREAM, uri);
+        sendIntent.putExtra(Intent.EXTRA_SUBJECT, subject);
+        sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        activity.startActivity(Intent.createChooser(sendIntent, chooserTitle));
     }
 
     private String escapeCsv(String val) {

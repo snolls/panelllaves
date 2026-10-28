@@ -24,10 +24,17 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Kiosk wake lock by default
+        // Kiosk wake lock and fullscreen by default
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         setContentView(R.layout.activity_main);
+
+        // Sync default real data (purges old sample admin, registers real supervisors & keys)
+        try {
+            DatabaseHelper dbHelper = new DatabaseHelper(this);
+            dbHelper.syncDefaultData(dbHelper.getWritableDatabase());
+        } catch (Exception ignored) {}
 
         webView = findViewById(R.id.webView);
 
@@ -107,6 +114,7 @@ public class MainActivity extends AppCompatActivity {
             }
         } else {
             // Android 8 (API 26) - Oreo support
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
             getWindow().getDecorView().setSystemUiVisibility(
                     View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                             | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
