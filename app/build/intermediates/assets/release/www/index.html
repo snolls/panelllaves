@@ -147,14 +147,6 @@
         </div>
 
         <div class="toolbar-right inline-buttons">
-          <button class="btn-tool btn-tool-primary" id="btnExportCsv" title="Descargar reporte en formato Excel/CSV">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span>Exportar CSV</span>
-          </button>
           <button class="btn-tool btn-tool-secondary" id="btnRefreshHistory" title="Recargar historial">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="23 4 23 10 17 10"></polyline>
@@ -399,10 +391,20 @@
               <h3>Historial Completo de Registros</h3>
               <p>Consulta o depura registros antiguos cuando sea necesario</p>
             </div>
-            <button class="btn-action-delete-all" id="btnAdminClearAllHistory">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-              <span>Limpiar Registros Antiguos</span>
-            </button>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <button class="btn-tool btn-tool-primary" id="btnAdminExportCsv" title="Descargar reporte en formato Excel/CSV">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Exportar CSV</span>
+              </button>
+              <button class="btn-action-delete-all" id="btnAdminClearAllHistory">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                <span>Limpiar Registros Antiguos</span>
+              </button>
+            </div>
           </div>
           <div class="admin-items-grid" id="adminMovementsList">
             <!-- Movements rendered dynamically with delete buttons -->
@@ -740,7 +742,7 @@
             <div class="modal-badge-info" style="color: #C084FC;">SEGURIDAD Y ACCESO</div>
             <h2>Modificar Código PIN</h2>
             <div class="modal-subtitle-row">
-              <span class="loc-text">Personaliza tu clave de acceso (defecto: 1234)</span>
+              <span class="loc-text" id="changePinSubtitle">Personaliza tu clave de acceso (defecto: 1234)</span>
             </div>
           </div>
         </div>
@@ -755,7 +757,7 @@
           </select>
         </div>
 
-        <div class="form-field mt-2">
+        <div class="form-field mt-2" id="groupChangePinCurrent">
           <label>PIN Actual (por defecto 1234):</label>
           <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="friendly-input" id="changePinCurrent" placeholder="Introduce tu PIN actual">
         </div>

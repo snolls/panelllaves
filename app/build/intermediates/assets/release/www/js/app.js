@@ -1088,7 +1088,7 @@ function renderAdminWorkers() {
     <div class="admin-record-card">
       <div class="record-main">
         <h4>${escapeHtml(w.name)}</h4>
-        <p>${escapeHtml(w.department || 'Sin Dpto.')} • PIN: <strong style="color:#C084FC;">${escapeHtml(w.pin || '1234')}</strong></p>
+        <p>${escapeHtml(w.department || 'Sin Dpto.')} • <span style="color:var(--text-tertiary);"><span style="color:#A78BFA;font-weight:700;">PIN:</span> ••••</span></p>
       </div>
       <div class="record-actions">
         <button class="btn-action-outline" style="border-color: rgba(168,85,247,0.4); color: #C084FC;" onclick="openChangePinModal(${w.id})">Cambiar PIN</button>
@@ -1392,6 +1392,18 @@ window.openChangePinModal = function(workerId = null) {
       }
     }
   }
+
+  // Admin resets PIN without needing or seeing current PIN
+  const groupCurrent = document.getElementById('groupChangePinCurrent');
+  const subEl = document.getElementById('changePinSubtitle');
+  if (isAuthenticatedAdmin) {
+    if (groupCurrent) groupCurrent.style.display = 'none';
+    if (subEl) subEl.textContent = 'Restablecimiento de PIN por supervisor (sin ver PIN actual)';
+  } else {
+    if (groupCurrent) groupCurrent.style.display = 'block';
+    if (subEl) subEl.textContent = 'Personaliza tu clave de acceso (defecto: 1234)';
+  }
+
   document.getElementById('changePinCurrent').value = '';
   document.getElementById('changePinNew').value = '';
   document.getElementById('changePinConfirm').value = '';
@@ -1411,6 +1423,39 @@ function saveChangePin() {
     return;
   }
 
+  if (!newPin || newPin.length < 4) {
+    showToast('El nuevo PIN debe tener al menos 4 dígitos numéricos', true);
+    document.getElementById('changePinNew').focus();
+    return;
+  }
+
+  if (newPin !== confirmPin) {
+    showToast('Los campos de nuevo PIN no coinciden entre sí', true);
+    document.getElementById('changePinConfirm').focus();
+    return;
+  }
+
+  // If administrator: direct reset without current PIN
+  if (isAuthenticatedAdmin) {
+    if (hasBridge()) {
+      const resStr = window.AndroidBridge.adminSetWorkerPin(workerId, newPin);
+      const res = JSON.parse(resStr);
+      if (!res.success) {
+        showToast(res.message || 'Error al actualizar el PIN', true);
+        return;
+      }
+    } else {
+      worker.pin = newPin;
+      localStorage.setItem('mock_workers', JSON.stringify(workers));
+    }
+    vibrate(40);
+    showToast(`¡PIN de ${worker.name} actualizado por administración!`);
+    document.getElementById('modalChangePin')?.classList.add('hidden');
+    loadWorkers();
+    return;
+  }
+
+  // Regular technician changing own PIN: verify current PIN
   if (!currentPin) {
     showToast('Introduce tu PIN actual (por defecto 1234)', true);
     document.getElementById('changePinCurrent').focus();
@@ -1421,18 +1466,6 @@ function saveChangePin() {
   if (currentPin !== expectedPin) {
     showToast('El PIN actual introducido no es correcto', true);
     document.getElementById('changePinCurrent').focus();
-    return;
-  }
-
-  if (!newPin || newPin.length < 4) {
-    showToast('El nuevo PIN debe tener al menos 4 dígitos numéricos', true);
-    document.getElementById('changePinNew').focus();
-    return;
-  }
-
-  if (newPin !== confirmPin) {
-    showToast('Los campos de nuevo PIN no coinciden entre sí', true);
-    document.getElementById('changePinConfirm').focus();
     return;
   }
 
@@ -1486,8 +1519,12 @@ function initModals() {
     }
   });
 
-  // Export CSV
-  document.getElementById('btnExportCsv')?.addEventListener('click', () => {
+  // Export CSV (Restringido exclusivamente a Administradores / Supervisores)
+  document.getElementById('btnAdminExportCsv')?.addEventListener('click', () => {
+    if (!isAuthenticatedAdmin) {
+      showToast('Acceso restringido: Solo los administradores pueden exportar el historial', true);
+      return;
+    }
     vibrate(30);
     if (hasBridge()) {
       const resStr = window.AndroidBridge.exportMovementsCsv();
