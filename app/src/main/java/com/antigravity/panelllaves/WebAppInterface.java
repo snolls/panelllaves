@@ -171,14 +171,14 @@ public class WebAppInterface {
             cv.put("role", (role != null && !role.trim().isEmpty()) ? role.trim() : "Administrador");
             cv.put("created_at", System.currentTimeMillis());
 
-            long id = db.insertWithOnConflict("administrators", null, cv, SQLiteDatabase.CONFLICT_IGNORE);
+            long id = db.insert("administrators", null, cv);
             if (id > 0) {
                 res.put("success", true);
                 res.put("id", id);
-                res.put("message", "Administrador añadido correctamente");
+                res.put("message", "Supervisor añadido correctamente");
             } else {
                 res.put("success", false);
-                res.put("message", "Ese PIN ya está en uso por otro administrador");
+                res.put("message", "Error al registrar el supervisor");
             }
         } catch (Exception e) {
             try {

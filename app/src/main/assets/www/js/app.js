@@ -124,7 +124,7 @@ function loadWorkers() {
       workers = JSON.parse(json);
     } else {
       const local = localStorage.getItem('mock_workers');
-      if (local) {
+      if (local && JSON.parse(local).some(w => w.name === 'José Alejandro Perea García')) {
         workers = JSON.parse(local);
       } else {
         workers = getInitialMockWorkers();
@@ -227,8 +227,8 @@ function renderKeys() {
   if (filtered.length === 0) {
     grid.innerHTML = `
       <div style="grid-column: 1/-1; text-align: center; padding: 50px 20px; color: var(--text-tertiary);">
-        <p style="font-size: 1.15rem; color: #FFFFFF; font-weight: 700; margin-bottom: 6px;">No se encontraron llaves</p>
-        <span style="font-size: 0.88rem;">Intente limpiar el buscador o cambiar el filtro superior.</span>
+        <p style="font-size: 1.15rem; color: #FFFFFF; font-weight: 700; margin-bottom: 6px;">No encontramos llaves con ese criterio</p>
+        <span style="font-size: 0.88rem;">Prueba a borrar la búsqueda o seleccionar otro filtro.</span>
       </div>
     `;
     return;
@@ -245,7 +245,7 @@ function renderKeys() {
       borrowerHtml = `
         <div class="borrower-info-panel">
           <div class="borrower-data-row">
-            <span class="b-label">En posesión:</span>
+            <span class="b-label">Con el compañero:</span>
             <span class="b-val-bold">${escapeHtml(k.current_borrower_name || '-')}</span>
           </div>
           <div class="borrower-data-row">
@@ -253,7 +253,7 @@ function renderKeys() {
             <span>${escapeHtml(k.current_reason || 'Sin especificar')}</span>
           </div>
           <div class="borrower-data-row">
-            <span class="b-label">Tiempo prestada:</span>
+            <span class="b-label">Tiempo fuera:</span>
             <span class="b-timer">${elapsedStr}</span>
           </div>
         </div>
@@ -266,19 +266,19 @@ function renderKeys() {
              <circle cx="7.5" cy="15.5" r="5.5"></circle>
              <path d="m11.5 11.5 8.5-8.5v4h4v4h-2v2h-2v2"></path>
            </svg>
-           <span>RETIRAR LLAVE</span>
+           <span>LLEVARME LLAVE</span>
          </button>`
       : `<button class="btn-card-action btn-action-return" onclick="openReturnModal(${k.id})">
            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
              <polyline points="9 14 4 9 9 4"></polyline>
              <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
            </svg>
-           <span>DEVOLVER LLAVE</span>
+           <span>DEVOLVER AL PANEL</span>
          </button>`;
 
     const statusChip = isAvail
-      ? `<div class="status-chip chip-status-avail"><span class="live-pulse-dot"></span><span>DISPONIBLE</span></div>`
-      : `<div class="status-chip chip-status-used"><span class="live-pulse-dot"></span><span>EN POSESIÓN</span></div>`;
+      ? `<div class="status-chip chip-status-avail"><span class="live-pulse-dot"></span><span>DISPONIBLE EN PANEL</span></div>`
+      : `<div class="status-chip chip-status-used"><span class="live-pulse-dot"></span><span>EN USO ACTIVO</span></div>`;
 
     return `
       <div class="key-slot-card ${slotClass}" id="card-key-${k.id}">
@@ -375,8 +375,8 @@ function renderHistory() {
     tbody.innerHTML = `
       <tr>
         <td colspan="9" style="text-align: center; padding: 40px; color: var(--text-tertiary);">
-          <div style="font-size: 1.05rem; color: #FFFFFF; font-weight: 700; margin-bottom: 4px;">Sin movimientos registrados</div>
-          <span style="font-size: 0.84rem;">Los préstamos y devoluciones de llaves aparecerán aquí en tiempo real.</span>
+          <div style="font-size: 1.05rem; color: #FFFFFF; font-weight: 700; margin-bottom: 4px;">Aún no hay movimientos registrados hoy</div>
+          <span style="font-size: 0.84rem;">Las retiradas y devoluciones de llaves aparecerán aquí en tiempo real con su firma.</span>
         </td>
       </tr>
     `;
@@ -393,7 +393,7 @@ function renderHistory() {
 
     const returnDate = m.return_time ? new Date(m.return_time).toLocaleString('es-ES', {
       day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
-    }) : '<strong style="color:#FBBF24;">EN CURSO</strong>';
+    }) : '<strong style="color:#FBBF24;">FUERA AHORA</strong>';
 
     let durationStr = 'En curso';
     if (m.return_time && m.borrow_time) {
@@ -404,8 +404,8 @@ function renderHistory() {
 
     const isDone = (m.status === 'RETURNED');
     const statusBadge = isDone
-      ? `<span class="td-badge-done">Devuelta</span>`
-      : `<span class="td-badge-active">En posesión</span>`;
+      ? `<span class="td-badge-done">Devuelta al panel</span>`
+      : `<span class="td-badge-active">En uso activo</span>`;
 
     const initials = getInitials(m.borrower_name);
 
@@ -431,7 +431,7 @@ function renderHistory() {
         <td style="font-weight:700;color:#FFFFFF;">${durationStr}</td>
         <td>${statusBadge}</td>
         <td style="text-align: right;">
-          <button class="btn-slip-view" onclick="openSlipModal(${m.id})">Justificante</button>
+          <button class="btn-slip-view" onclick="openSlipModal(${m.id})">Ver Firma</button>
         </td>
       </tr>
     `;
@@ -487,13 +487,13 @@ function confirmBorrow() {
   const reason = 'Custodia autorizada';
 
   if (!name) {
-    showToast('Por favor, indica el nombre del responsable', true);
+    showToast('Por favor, indica tu nombre o toca tu ficha rápida', true);
     document.getElementById('borrowInputName').focus();
     return;
   }
 
   if (!hasBorrowSig) {
-    showToast('La firma en pantalla es obligatoria', true);
+    showToast('Por favor, realiza tu firma en pantalla para retirar la llave', true);
     return;
   }
 
@@ -503,7 +503,7 @@ function confirmBorrow() {
     const resStr = window.AndroidBridge.borrowKey(selectedKey.id, name, dept, reason, sigBase64);
     const res = JSON.parse(resStr);
     if (!res.success) {
-      showToast(res.message || 'Error al retirar la llave', true);
+      showToast(res.message || 'No fue posible registrar la salida de la llave', true);
       return;
     }
   } else {
@@ -534,7 +534,7 @@ function confirmBorrow() {
   }
 
   vibrate(50);
-  showToast(`Llave ${selectedKey.code} entregada a ${name}`);
+  showToast(`¡Listo! Salida registrada para ${name}. Llave ${selectedKey.code}`);
   closeModals();
   loadKeys();
   loadMovements();
@@ -572,7 +572,7 @@ function confirmReturn() {
   if (!selectedKey) return;
 
   if (!hasReturnSig) {
-    showToast('La firma en pantalla es obligatoria para devolver', true);
+    showToast('Por favor, estampa tu firma en pantalla para confirmar la entrega', true);
     return;
   }
 
@@ -583,7 +583,7 @@ function confirmReturn() {
     const resStr = window.AndroidBridge.returnKey(selectedKey.id, notes, returnSig);
     const res = JSON.parse(resStr);
     if (!res.success) {
-      showToast(res.message || 'Error al devolver la llave', true);
+      showToast(res.message || 'No fue posible registrar la devolución', true);
       return;
     }
   } else {
@@ -606,7 +606,7 @@ function confirmReturn() {
   }
 
   vibrate(50);
-  showToast(`Llave ${selectedKey.code} devuelta con éxito`);
+  showToast(`¡Muchas gracias! Llave ${selectedKey.code} devuelta al panel con éxito`);
   closeModals();
   loadKeys();
   loadMovements();
@@ -640,11 +640,11 @@ window.openSlipModal = function(movementId) {
   document.getElementById('slipContent').innerHTML = `
     <div style="background:rgba(255,255,255,0.02); border-radius:12px; padding:18px; border:1px solid var(--border-subtle);">
       <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-        <span style="color:var(--text-tertiary);">Código Llave:</span>
+        <span style="color:var(--text-tertiary);">Código de Llave:</span>
         <span style="color:#38BDF8; font-family:monospace; font-weight:700;">${escapeHtml(mov.key_code)}</span>
       </div>
       <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-        <span style="color:var(--text-tertiary);">Responsable:</span>
+        <span style="color:var(--text-tertiary);">Compañero:</span>
         <strong style="color:#FFF;">${escapeHtml(mov.borrower_name)}</strong>
       </div>
       <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
@@ -652,28 +652,28 @@ window.openSlipModal = function(movementId) {
         <span>${escapeHtml(mov.borrower_dept || '-')}</span>
       </div>
       <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-        <span style="color:var(--text-tertiary);">Motivo:</span>
+        <span style="color:var(--text-tertiary);">Motivo / Destino:</span>
         <span>${escapeHtml(mov.reason || '-')}</span>
       </div>
       <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-        <span style="color:var(--text-tertiary);">Fecha Retirada:</span>
+        <span style="color:var(--text-tertiary);">Momento de Salida:</span>
         <span style="font-variant-numeric:tabular-nums;">${borrowDate}</span>
       </div>
       <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-        <span style="color:var(--text-tertiary);">Fecha Devolución:</span>
+        <span style="color:var(--text-tertiary);">Momento de Devolución:</span>
         <span style="font-variant-numeric:tabular-nums;">${returnDate}</span>
       </div>
       <div style="display:flex; justify-content:space-between; margin-bottom:14px;">
-        <span style="color:var(--text-tertiary);">Tiempo total en uso:</span>
+        <span style="color:var(--text-tertiary);">Tiempo total fuera:</span>
         <strong style="color:#34D399;">${durationMin}</strong>
       </div>
       ${mov.return_notes ? `
         <div style="margin-bottom:14px; padding:10px; background:rgba(255,255,255,0.03); border-radius:8px;">
-          <span style="color:var(--text-tertiary);font-size:0.8rem;display:block;">Observaciones al devolver:</span>
+          <span style="color:var(--text-tertiary);font-size:0.8rem;display:block;">Novedades u observaciones:</span>
           <p style="margin-top:2px;color:#FFF;">${escapeHtml(mov.return_notes)}</p>
         </div>` : ''}
       <div>
-        <span style="color:var(--text-tertiary);font-size:0.82rem;display:block;">Firma capturada al retirar:</span>
+        <span style="color:var(--text-tertiary);font-size:0.82rem;display:block;">Firma capturada en la retirada:</span>
         ${sigHtml}
       </div>
     </div>
@@ -894,7 +894,7 @@ window.selectAdminUser = function(id) {
 function verifyPin() {
   if (!selectedAdminId) {
     const errEl = document.getElementById('pinErrorMessage');
-    if (errEl) errEl.textContent = 'Selecciona un usuario administrador';
+    if (errEl) errEl.textContent = 'Por favor, toca tu nombre en la lista de la izquierda';
     adminEnteredPin = '';
     updatePinDots();
     return;
@@ -913,7 +913,7 @@ function verifyPin() {
   if (ok) {
     vibrate(40);
     isAuthenticatedAdmin = true;
-    currentAdminUser = targetAdmin || { id: selectedAdminId, name: 'Administrador', role: 'Administrador Total' };
+    currentAdminUser = targetAdmin || { id: selectedAdminId, name: 'Supervisor', role: 'Administrador Total' };
     adminEnteredPin = '';
     updatePinDots();
 
@@ -921,7 +921,7 @@ function verifyPin() {
     const nameEl = document.getElementById('sessionAdminName');
     const roleEl = document.getElementById('sessionAdminRole');
     if (nameEl) nameEl.textContent = currentAdminUser.name;
-    if (roleEl) roleEl.textContent = currentAdminUser.role || 'Administrador';
+    if (roleEl) roleEl.textContent = currentAdminUser.role || 'Supervisor';
 
     document.getElementById('adminLockScreen').classList.add('hidden');
     document.getElementById('adminDashboard').classList.remove('hidden');
@@ -936,7 +936,7 @@ function verifyPin() {
     vibrate(100);
     const errEl = document.getElementById('pinErrorMessage');
     const adminName = targetAdmin ? targetAdmin.name : 'este usuario';
-    if (errEl) errEl.textContent = `PIN incorrecto para ${adminName}`;
+    if (errEl) errEl.textContent = `PIN erróneo para ${adminName}. Revisa los dígitos.`;
     adminEnteredPin = '';
     updatePinDots();
   }
@@ -1037,28 +1037,44 @@ window.openEditKeyModal = function(keyId) {
   document.getElementById('modalKeyForm').classList.remove('hidden');
 };
 
-window.deleteKey = function(keyId) {
-  if (!confirm('¿Seguro que deseas eliminar esta llave del catálogo?')) return;
+window.deleteKey = async function(keyId) {
+  const ok = await showConfirmDialog({
+    title: '¿Retirar llave del panel?',
+    message: 'Esta llave dejará de figurar en el panel de préstamos y devoluciones.',
+    confirmText: 'Sí, retirar llave',
+    cancelText: 'Volver',
+    isDestructive: true
+  });
+  if (!ok) return;
+
   if (hasBridge()) {
     window.AndroidBridge.deleteKey(keyId);
   } else {
     keys = keys.filter(k => k.id !== keyId);
     saveMockKeys();
   }
-  showToast('Llave eliminada');
+  showToast('Llave retirada del catálogo');
   loadKeys();
   renderAdminKeys();
 };
 
-window.deleteWorker = function(workerId) {
-  if (!confirm('¿Seguro que deseas eliminar este trabajador?')) return;
+window.deleteWorker = async function(workerId) {
+  const ok = await showConfirmDialog({
+    title: '¿Dar de baja compañero?',
+    message: 'Se retirará a este compañero del listado de acceso rápido habitual.',
+    confirmText: 'Sí, dar de baja',
+    cancelText: 'Volver',
+    isDestructive: true
+  });
+  if (!ok) return;
+
   if (hasBridge()) {
     window.AndroidBridge.deleteWorker(workerId);
   } else {
     workers = workers.filter(w => w.id !== workerId);
     localStorage.setItem('mock_workers', JSON.stringify(workers));
   }
-  showToast('Personal eliminado');
+  showToast('Compañero retirado de la lista habitual');
   loadWorkers();
   renderAdminWorkers();
 };
@@ -1068,7 +1084,7 @@ function renderAdminMovements() {
   if (!list) return;
 
   if (movements.length === 0) {
-    list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-muted);">No hay registros en el historial.</div>`;
+    list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-muted);">El registro de movimientos está actualmente vacío.</div>`;
     return;
   }
 
@@ -1081,7 +1097,7 @@ function renderAdminMovements() {
       <div class="admin-record-card">
         <div class="record-main">
           <h4>${escapeHtml(m.key_name)} <span class="card-code-pill">${escapeHtml(m.key_code)}</span> <span class="td-id-badge">${regId}</span></h4>
-          <p>👤 <strong>${escapeHtml(m.borrower_name)}</strong> (${escapeHtml(m.borrower_dept || '-')}) • 📅 ${dateStr} • Estado: ${m.status === 'RETURNED' ? 'Devuelta' : 'En posesión'}</p>
+          <p>👤 <strong>${escapeHtml(m.borrower_name)}</strong> (${escapeHtml(m.borrower_dept || '-')}) • 📅 ${dateStr} • Estado: ${m.status === 'RETURNED' ? 'Devuelta al panel' : 'En uso activo'}</p>
         </div>
         ${canDelete ? `
         <div class="record-actions">
@@ -1092,8 +1108,16 @@ function renderAdminMovements() {
   }).join('');
 }
 
-window.adminDeleteMovement = function(movementId) {
-  if (!confirm('¿Seguro que deseas eliminar este registro del historial?')) return;
+window.adminDeleteMovement = async function(movementId) {
+  const ok = await showConfirmDialog({
+    title: '¿Eliminar registro?',
+    message: 'Se borrará este movimiento específico del historial de turnos.',
+    confirmText: 'Sí, eliminar',
+    cancelText: 'Volver',
+    isDestructive: true
+  });
+  if (!ok) return;
+
   if (hasBridge()) {
     const resStr = window.AndroidBridge.deleteMovement(movementId);
     const res = JSON.parse(resStr);
@@ -1101,14 +1125,22 @@ window.adminDeleteMovement = function(movementId) {
   } else {
     movements = movements.filter(m => m.id !== movementId);
     localStorage.setItem('mock_movements', JSON.stringify(movements));
-    showToast('Registro eliminado');
+    showToast('Registro eliminado del historial');
   }
   loadMovements();
   renderAdminMovements();
 };
 
-window.adminClearAllHistory = function() {
-  if (!confirm('⚠️ ATENCIÓN: ¿Seguro que deseas vaciar TODO el historial de movimientos? Esta acción no se puede deshacer.')) return;
+window.adminClearAllHistory = async function() {
+  const ok = await showConfirmDialog({
+    title: '¿Vaciar todo el historial?',
+    message: '⚠️ Esta acción borrará permanentemente todos los registros y firmas acumuladas.',
+    confirmText: 'Sí, vaciar registros',
+    cancelText: 'Cancelar',
+    isDestructive: true
+  });
+  if (!ok) return;
+
   if (hasBridge()) {
     const resStr = window.AndroidBridge.clearAllMovements();
     const res = JSON.parse(resStr);
@@ -1116,7 +1148,7 @@ window.adminClearAllHistory = function() {
   } else {
     movements = [];
     localStorage.setItem('mock_movements', JSON.stringify([]));
-    showToast('Historial vaciado completamente');
+    showToast('Historial vaciado correctamente');
   }
   loadMovements();
   renderAdminMovements();
@@ -1127,33 +1159,40 @@ function renderAdminUsers() {
   if (!list) return;
 
   if (administrators.length === 0) {
-    list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-muted);">No hay administradores registrados.</div>`;
+    list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-muted);">No hay supervisores dados de alta.</div>`;
     return;
   }
 
   list.innerHTML = administrators.map(a => `
     <div class="admin-record-card">
       <div class="record-main">
-        <h4>${escapeHtml(a.name)} <span class="role-pill">${escapeHtml(a.role || 'Administrador')}</span></h4>
-        <p>🔑 Código PIN Personal: <strong>••••</strong> • Acceso total a gestión</p>
+        <h4>${escapeHtml(a.name)} <span class="role-pill">${escapeHtml(a.role || 'Supervisor')}</span></h4>
+        <p>🔑 Código PIN Personal: <strong>••••</strong> • Acceso a la gestión del panel</p>
       </div>
       <div class="record-actions">
         ${administrators.length > 1 ? `
           <button class="btn-action-outline btn-action-delete" onclick="adminDeleteAdmin(${a.id})">Eliminar</button>
         ` : `
-          <span style="font-size:0.8rem; color:var(--text-muted); padding:6px 10px;">Admin Principal</span>
+          <span style="font-size:0.8rem; color:var(--text-muted); padding:6px 10px;">Supervisor Principal</span>
         `}
       </div>
     </div>
   `).join('');
 }
 
-window.adminDeleteAdmin = function(adminId) {
+window.adminDeleteAdmin = async function(adminId) {
   if (administrators.length <= 1) {
-    showToast('No se puede eliminar el único administrador existente', true);
+    showToast('Debe mantenerse al menos un supervisor activo en el sistema', true);
     return;
   }
-  if (!confirm('¿Seguro que deseas eliminar los permisos de este administrador?')) return;
+  const ok = await showConfirmDialog({
+    title: '¿Retirar permisos de supervisor?',
+    message: 'Este compañero ya no podrá identificarse con su PIN en la zona de supervisión.',
+    confirmText: 'Sí, retirar permisos',
+    cancelText: 'Volver',
+    isDestructive: true
+  });
+  if (!ok) return;
 
   if (hasBridge()) {
     const resStr = window.AndroidBridge.deleteAdministrator(adminId);
@@ -1162,7 +1201,7 @@ window.adminDeleteAdmin = function(adminId) {
   } else {
     administrators = administrators.filter(a => a.id !== adminId);
     localStorage.setItem('mock_admins', JSON.stringify(administrators));
-    showToast('Administrador eliminado');
+    showToast('Supervisor eliminado correctamente');
   }
   loadAdministrators();
 };
@@ -1267,6 +1306,23 @@ function initModals() {
   document.getElementById('btnCloseSlipModal')?.addEventListener('click', closeModals);
   document.getElementById('btnCloseSlipBtn')?.addEventListener('click', closeModals);
 
+  // Custom Glass Confirm Dialog buttons
+  document.getElementById('btnCancelConfirmDialog')?.addEventListener('click', () => {
+    document.getElementById('modalConfirmDialog')?.classList.add('hidden');
+    if (confirmDialogResolver) {
+      confirmDialogResolver(false);
+      confirmDialogResolver = null;
+    }
+  });
+
+  document.getElementById('btnAcceptConfirmDialog')?.addEventListener('click', () => {
+    document.getElementById('modalConfirmDialog')?.classList.add('hidden');
+    if (confirmDialogResolver) {
+      confirmDialogResolver(true);
+      confirmDialogResolver = null;
+    }
+  });
+
   // Export CSV
   document.getElementById('btnExportCsv')?.addEventListener('click', () => {
     vibrate(30);
@@ -1325,14 +1381,14 @@ function initModals() {
         const k = keys.find(item => item.id === id);
         if (k) { k.name = name; k.code = code; k.location = loc; k.category = cat; saveMockKeys(); }
       }
-      showToast('Llave actualizada');
+      showToast('Ficha de la llave actualizada con éxito');
     } else {
       if (hasBridge()) window.AndroidBridge.addKey(name, code, loc, cat);
       else {
         keys.push({ id: Date.now(), name, code, location: loc, category: cat, status: 'AVAILABLE', is_active: 1 });
         saveMockKeys();
       }
-      showToast('Nueva llave creada');
+      showToast('Nueva llave añadida al catálogo del panel');
     }
     document.getElementById('modalKeyForm').classList.add('hidden');
     loadKeys();
@@ -1360,7 +1416,7 @@ function initModals() {
     const dept = document.getElementById('workerFormDept').value.trim();
 
     if (!name) {
-      showToast('Nombre es obligatorio', true);
+      showToast('El nombre del compañero es obligatorio', true);
       return;
     }
 
@@ -1370,7 +1426,7 @@ function initModals() {
       workers.push({ id: Date.now(), name, dni, department: dept, is_active: 1 });
       localStorage.setItem('mock_workers', JSON.stringify(workers));
     }
-    showToast('Personal añadido');
+    showToast('Compañero añadido a la lista habitual');
     document.getElementById('modalWorkerForm').classList.add('hidden');
     loadWorkers();
     renderAdminWorkers();
@@ -1392,7 +1448,7 @@ function initModals() {
     const confP = document.getElementById('inputConfirmPin').value.trim();
 
     if (!oldP) {
-      showToast('Introduce tu PIN actual', true);
+      showToast('Introduce tu PIN actual para verificar tu identidad', true);
       return;
     }
     if (newP.length < 4) {
@@ -1400,7 +1456,7 @@ function initModals() {
       return;
     }
     if (newP !== confP) {
-      showToast('Los nuevos PINs no coinciden', true);
+      showToast('Los nuevos códigos PIN no coinciden entre sí', true);
       return;
     }
 
@@ -1419,7 +1475,7 @@ function initModals() {
       const currentPin = localStorage.getItem('mock_admin_pin') || '1234';
       const validOld = (oldP === currentPin) || administrators.some(a => String(a.pin) === String(oldP));
       if (!validOld) {
-        showToast('PIN actual incorrecto', true);
+        showToast('El PIN actual introducido no es correcto', true);
         return;
       }
       localStorage.setItem('mock_admin_pin', newP);
@@ -1428,7 +1484,7 @@ function initModals() {
         target.pin = newP;
         localStorage.setItem('mock_admins', JSON.stringify(administrators));
       }
-      showToast('PIN actualizado correctamente');
+      showToast('¡Tu nuevo PIN se ha guardado correctamente!');
       document.getElementById('inputCurrentPin').value = '';
       document.getElementById('inputNewPin').value = '';
       document.getElementById('inputConfirmPin').value = '';
@@ -1459,7 +1515,7 @@ function initModals() {
     const confirmPin = document.getElementById('adminUserPinConfirm').value.trim();
 
     if (!name) {
-      showToast('El nombre del administrador es obligatorio', true);
+      showToast('Por favor, indica el nombre del supervisor', true);
       return;
     }
     if (!pin || pin.length < 4) {
@@ -1467,7 +1523,7 @@ function initModals() {
       return;
     }
     if (pin !== confirmPin) {
-      showToast('Los PINs introducidos no coinciden', true);
+      showToast('Los códigos PIN introducidos no coinciden', true);
       return;
     }
 
@@ -1481,10 +1537,6 @@ function initModals() {
       }
     } else {
       loadAdministrators();
-      if (administrators.some(a => String(a.pin) === String(pin))) {
-        showToast('Ese PIN ya está en uso por otro administrador', true);
-        return;
-      }
       administrators.push({
         id: Date.now(),
         name,
@@ -1493,15 +1545,49 @@ function initModals() {
         created_at: Date.now()
       });
       localStorage.setItem('mock_admins', JSON.stringify(administrators));
-      showToast('Administrador añadido correctamente');
+      showToast('Supervisor añadido correctamente al sistema');
       document.getElementById('modalAdminUser').classList.add('hidden');
       renderAdminUsers();
     }
   });
 }
 
+let confirmDialogResolver = null;
+
+function showConfirmDialog({ title = '¿Estás seguro?', message = '', confirmText = 'Aceptar', cancelText = 'Cancelar', isDestructive = false }) {
+  return new Promise((resolve) => {
+    confirmDialogResolver = resolve;
+
+    const modal = document.getElementById('modalConfirmDialog');
+    const titleEl = document.getElementById('confirmDialogTitle');
+    const msgEl = document.getElementById('confirmDialogMessage');
+    const btnAccept = document.getElementById('btnAcceptConfirmDialog');
+    const btnCancel = document.getElementById('btnCancelConfirmDialog');
+    const iconEl = document.getElementById('confirmDialogIcon');
+
+    if (titleEl) titleEl.textContent = title;
+    if (msgEl) msgEl.textContent = message;
+    if (btnAccept) {
+      btnAccept.textContent = confirmText;
+      btnAccept.className = isDestructive ? 'btn-confirm-accept btn-destructive' : 'btn-confirm-accept';
+    }
+    if (btnCancel) btnCancel.textContent = cancelText;
+
+    if (iconEl) {
+      iconEl.className = isDestructive ? 'confirm-icon-circle destructive' : 'confirm-icon-circle';
+    }
+
+    if (modal) modal.classList.remove('hidden');
+    vibrate(25);
+  });
+}
+
 function closeModals() {
   document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden'));
+  if (confirmDialogResolver) {
+    confirmDialogResolver(false);
+    confirmDialogResolver = null;
+  }
   selectedKey = null;
 }
 
@@ -1509,6 +1595,10 @@ window.handleBackPress = function() {
   const visibleModal = document.querySelector('.modal-overlay:not(.hidden)');
   if (visibleModal) {
     visibleModal.classList.add('hidden');
+    if (confirmDialogResolver) {
+      confirmDialogResolver(false);
+      confirmDialogResolver = null;
+    }
     return true;
   }
   const adminTab = document.getElementById('tabAdmin');
@@ -1520,16 +1610,18 @@ window.handleBackPress = function() {
 };
 
 /* ========================================================
-   TOAST HELPER
+   TOAST HELPER (FROSTED GLASS)
    ======================================================== */
 let toastTimeout = null;
 function showToast(message, isError = false) {
   const toast = document.getElementById('toastNotification');
   const msgEl = document.getElementById('toastMessage');
+  const iconEl = document.getElementById('toastIcon');
   if (!toast || !msgEl) return;
 
   msgEl.textContent = message;
-  toast.style.background = isError ? 'rgba(239, 68, 68, 0.95)' : 'rgba(16, 185, 129, 0.96)';
+  toast.className = `toast-popup ${isError ? 'toast-error' : 'toast-success'}`;
+  if (iconEl) iconEl.textContent = isError ? '✕' : '✓';
   toast.classList.remove('hidden');
 
   if (toastTimeout) clearTimeout(toastTimeout);
@@ -1573,12 +1665,41 @@ function getInitialMockKeys() {
 }
 
 function getInitialMockWorkers() {
+  const dept = 'Técnico Informático';
   return [
-    { id: 1, name: 'Carlos Ruiz', dni: '48123456A', department: 'IT / Infraestructuras', is_active: 1 },
-    { id: 2, name: 'Laura Martín', dni: '52987654B', department: 'Logística y Almacén', is_active: 1 },
-    { id: 3, name: 'Miguel Ángel Sanz', dni: '09876543C', department: 'Mantenimiento Técnico', is_active: 1 },
-    { id: 4, name: 'Ana Gómez', dni: '71234567D', department: 'Administración', is_active: 1 },
-    { id: 5, name: 'Javier Ortega', dni: '33445566E', department: 'Seguridad y Accesos', is_active: 1 }
+    { id: 1, name: 'José Alejandro Perea García', dni: '', department: dept, is_active: 1 },
+    { id: 2, name: 'Alejandro Pérez Soto', dni: '', department: dept, is_active: 1 },
+    { id: 3, name: 'Manuel Gonzalez Murcia', dni: '', department: dept, is_active: 1 },
+    { id: 4, name: 'Antonio José Caba Romero', dni: '', department: dept, is_active: 1 },
+    { id: 5, name: 'Andrés Galiano Sánchez', dni: '', department: dept, is_active: 1 },
+    { id: 6, name: 'Juan Pedro Zapata Amador', dni: '', department: dept, is_active: 1 },
+    { id: 7, name: 'Manuel Gil Navas', dni: '', department: dept, is_active: 1 },
+    { id: 8, name: 'Abraham Cartes Moya', dni: '', department: dept, is_active: 1 },
+    { id: 9, name: 'Sergio Marchal Tello', dni: '', department: dept, is_active: 1 },
+    { id: 10, name: 'Francisco Ruedas Torvisco', dni: '', department: dept, is_active: 1 },
+    { id: 11, name: 'Pablo Alvarez Zambruno', dni: '', department: dept, is_active: 1 },
+    { id: 12, name: 'Miguel Jorge Toledo Rengel', dni: '', department: dept, is_active: 1 },
+    { id: 13, name: 'Damián Ditaranto Davila', dni: '', department: dept, is_active: 1 },
+    { id: 14, name: 'Enrique Velazquez Rubio', dni: '', department: dept, is_active: 1 },
+    { id: 15, name: 'Alejandro Cuesta Gomez', dni: '', department: dept, is_active: 1 },
+    { id: 16, name: 'Juan Manuel Roman Mateo', dni: '', department: dept, is_active: 1 },
+    { id: 17, name: 'Rafael Ayuso Molina', dni: '', department: dept, is_active: 1 },
+    { id: 18, name: 'Francisco de Borja Barrero Ramos', dni: '', department: dept, is_active: 1 },
+    { id: 19, name: 'Jose Lora Vela', dni: '', department: dept, is_active: 1 },
+    { id: 20, name: 'Victoria Luisa Abril Gonzalez', dni: '', department: dept, is_active: 1 },
+    { id: 21, name: 'Carlos Sanchez Rodriguez', dni: '', department: dept, is_active: 1 },
+    { id: 22, name: 'Daniel Gamboa Garcia', dni: '', department: dept, is_active: 1 },
+    { id: 23, name: 'Claudia Cabello Vargas', dni: '', department: dept, is_active: 1 },
+    { id: 24, name: 'Antonio Gomez Camarena', dni: '', department: dept, is_active: 1 },
+    { id: 25, name: 'Pablo Escalante Sanchez', dni: '', department: dept, is_active: 1 },
+    { id: 26, name: 'Antonio Bueno Jimeno', dni: '', department: dept, is_active: 1 },
+    { id: 27, name: 'Alberto Velazquez Muñoz', dni: '', department: dept, is_active: 1 },
+    { id: 28, name: 'Juan Jose Garcia Martinez', dni: '', department: dept, is_active: 1 },
+    { id: 29, name: 'Sergio Valdés Morales', dni: '', department: dept, is_active: 1 },
+    { id: 30, name: 'Jose Alfonso Panadero Estudillo', dni: '', department: dept, is_active: 1 },
+    { id: 31, name: 'Francisco Javier Pariente Budia', dni: '', department: dept, is_active: 1 },
+    { id: 32, name: 'Mamiko Ito', dni: '', department: dept, is_active: 1 },
+    { id: 33, name: 'Jorge Rodríguez Rivas', dni: '', department: dept, is_active: 1 }
   ];
 }
 
