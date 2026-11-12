@@ -83,30 +83,30 @@ body.kiosk-theme {
    HEADER
    ======================================================== */
 .app-header {
-  min-height: 84px;
+  min-height: 58px;
   height: auto;
-  background: rgba(11, 17, 32, 0.88);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(11, 17, 32, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 28px 12px 28px;
+  padding: 8px 20px 8px 20px;
   flex-shrink: 0;
-  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
   z-index: 50;
 }
 
 .header-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .brand-logo {
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-sm);
   background: linear-gradient(135deg, #0EA5E9, #3B82F6);
   display: flex;
@@ -116,10 +116,10 @@ body.kiosk-theme {
 }
 
 .brand-logo svg {
-  width: 24px;
-  height: 24px;
-  max-width: 24px;
-  max-height: 24px;
+  width: 20px;
+  height: 20px;
+  max-width: 20px;
+  max-height: 20px;
   color: #FFFFFF;
 }
 
@@ -129,14 +129,14 @@ body.kiosk-theme {
 }
 
 .brand-title {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 800;
   color: var(--text-white);
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .brand-tag {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   color: var(--text-muted);
 }
 
@@ -146,7 +146,7 @@ body.kiosk-theme {
   flex-direction: column;
   align-items: center;
   background: rgba(255, 255, 255, 0.04);
-  padding: 6px 18px;
+  padding: 4px 14px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-subtle);
 }
@@ -158,24 +158,24 @@ body.kiosk-theme {
 }
 
 .clock-icon {
-  width: 15px;
-  height: 15px;
-  max-width: 15px;
-  max-height: 15px;
+  width: 13px;
+  height: 13px;
+  max-width: 13px;
+  max-height: 13px;
   color: #38BDF8;
 }
 
 .clock-digits {
-  font-size: 1.4rem;
+  font-size: 1.15rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: #38BDF8;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
 
 .clock-date {
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   color: var(--text-muted);
   text-transform: capitalize;
 }
@@ -184,22 +184,22 @@ body.kiosk-theme {
 .header-controls {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .stats-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .stat-badge {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 14px;
+  gap: 6px;
+  padding: 4px 10px;
   border-radius: var(--radius-full);
-  font-size: 0.84rem;
+  font-size: 0.78rem;
   font-weight: 600;
 }
 
@@ -216,8 +216,8 @@ body.kiosk-theme {
 }
 
 .status-indicator-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: currentColor;
 }
@@ -242,20 +242,20 @@ body.kiosk-theme {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-radius: var(--radius-md);
-  padding: 4px;
-  gap: 4px;
+  padding: 3px;
+  gap: 3px;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .nav-segment-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: transparent;
   border: none;
   color: var(--text-muted);
-  padding: 8px 18px;
-  font-size: 0.88rem;
+  padding: 6px 14px;
+  font-size: 0.82rem;
   font-weight: 700;
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -286,7 +286,7 @@ body.kiosk-theme {
 .tab-view {
   display: none;
   height: 100%;
-  padding: 20px 24px;
+  padding: 12px 20px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -301,8 +301,8 @@ body.kiosk-theme {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
-  gap: 16px;
+  margin-bottom: 12px;
+  gap: 12px;
   flex-shrink: 0;
   flex-wrap: wrap;
 }
@@ -311,28 +311,28 @@ body.kiosk-theme {
 .toolbar-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .pill-filters {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: rgba(30, 41, 59, 0.45);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: var(--text-muted);
-  padding: 8px 16px;
+  padding: 6px 12px;
   border-radius: var(--radius-full);
-  font-size: 0.86rem;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -341,8 +341,8 @@ body.kiosk-theme {
 
 .pill-count {
   background: rgba(255, 255, 255, 0.08);
-  font-size: 0.75rem;
-  padding: 1px 7px;
+  font-size: 0.72rem;
+  padding: 1px 6px;
   border-radius: var(--radius-full);
   color: #FFFFFF;
 }
@@ -371,9 +371,11 @@ body.kiosk-theme {
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-full);
-  padding: 8px 18px;
-  width: 350px;
-  gap: 10px;
+  padding: 5px 14px;
+  width: 270px;
+  height: 36px;
+  box-sizing: border-box;
+  gap: 8px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transition: all 0.2s ease;
 }
@@ -449,32 +451,39 @@ body.kiosk-theme {
    ======================================================== */
 .keys-grid-container {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 20px;
-  padding-bottom: 30px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  padding-bottom: 20px;
+}
+
+@media (min-width: 920px) {
+  .keys-grid-container {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .key-slot-card {
   background: rgba(30, 41, 59, 0.45);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   border: 1px solid rgba(255, 255, 255, 0.09);
-  padding: 22px;
+  padding: 12px 14px 12px 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   position: relative;
   overflow: hidden;
+  min-height: 185px;
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .key-slot-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-3px);
   border-color: rgba(56, 189, 248, 0.4);
   background: rgba(30, 41, 59, 0.65);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(56, 189, 248, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(56, 189, 248, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 .key-slot-card::before {
@@ -483,7 +492,7 @@ body.kiosk-theme {
   top: 0;
   left: 0;
   right: 0;
-  height: 4px;
+  height: 3px;
 }
 
 .key-slot-card.slot-available::before {
@@ -498,15 +507,15 @@ body.kiosk-theme {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 6px;
 }
 
 .card-cat-badge {
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 4px 10px;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
   border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.06);
   color: var(--text-muted);
@@ -514,9 +523,9 @@ body.kiosk-theme {
 
 .card-code-pill {
   font-family: monospace;
-  font-size: 0.85rem;
+  font-size: 0.76rem;
   font-weight: 800;
-  padding: 3px 10px;
+  padding: 2px 7px;
   border-radius: var(--radius-sm);
   background: rgba(56, 189, 248, 0.14);
   color: #38BDF8;
@@ -526,14 +535,14 @@ body.kiosk-theme {
 .card-main-info {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  margin-bottom: 16px;
+  gap: 10px;
+  margin-bottom: 8px;
 }
 
 .key-avatar-box {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-md);
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -553,38 +562,43 @@ body.kiosk-theme {
 }
 
 .key-avatar-box svg {
-  width: 24px;
-  height: 24px;
-  max-width: 24px;
-  max-height: 24px;
+  width: 20px;
+  height: 20px;
+  max-width: 20px;
+  max-height: 20px;
 }
 
 .key-text-wrap {
   flex: 1;
+  min-width: 0;
 }
 
 .key-card-title {
-  font-size: 1.15rem;
+  font-size: 0.98rem;
   font-weight: 800;
   color: #FFFFFF;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
   line-height: 1.25;
 }
 
 .key-card-location {
-  font-size: 0.82rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .key-card-location svg {
-  width: 14px;
-  height: 14px;
-  max-width: 14px;
-  max-height: 14px;
+  width: 12px;
+  height: 12px;
+  max-width: 12px;
+  max-height: 12px;
   color: var(--text-dim);
+  flex-shrink: 0;
 }
 
 /* BORROWER PANEL ON CARD */
@@ -592,16 +606,16 @@ body.kiosk-theme {
   background: rgba(245, 158, 11, 0.08);
   border: 1px solid rgba(245, 158, 11, 0.25);
   border-radius: var(--radius-sm);
-  padding: 10px 14px;
-  margin-bottom: 16px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
 }
 
 .borrower-data-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.84rem;
-  margin-bottom: 4px;
+  font-size: 0.75rem;
+  margin-bottom: 2px;
 }
 
 .borrower-data-row:last-child {
@@ -609,23 +623,23 @@ body.kiosk-theme {
 }
 
 .b-label { color: var(--text-muted); }
-.b-val-bold { color: #FFFFFF; font-weight: 700; }
+.b-val-bold { color: #FFFFFF; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
 .b-timer { color: #FBBF24; font-weight: 800; }
 
 .card-bottom-bar {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 6px;
 }
 
 .status-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-size: 0.78rem;
+  gap: 5px;
+  font-size: 0.68rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  padding: 5px 12px;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
   border-radius: var(--radius-full);
   align-self: flex-start;
 }
@@ -643,8 +657,8 @@ body.kiosk-theme {
 }
 
 .live-pulse-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: currentColor;
   box-shadow: 0 0 6px currentColor;
@@ -655,12 +669,13 @@ body.kiosk-theme {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  height: 52px;
+  height: 40px;
   border-radius: var(--radius-sm);
-  font-size: 1.02rem;
+  font-size: 0.88rem;
   font-weight: 800;
+  letter-spacing: 0.02em;
   border: none;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -1174,15 +1189,15 @@ body.kiosk-theme {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--border-light);
   color: var(--text-main);
-  padding: 5px 10px;
+  padding: 8px 14px;
   border-radius: var(--radius-full);
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.88rem;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   transition: all 0.15s ease;
 }
 
@@ -1664,84 +1679,111 @@ body.kiosk-theme {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--border-light);
-  padding-bottom: 16px;
-  margin-bottom: 20px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
 }
 
 .admin-top-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .admin-session-info {
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-sm);
-  padding: 6px 14px;
+  gap: 8px;
+  background: rgba(14, 165, 233, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: var(--radius-md);
+  padding: 4px 10px;
 }
 
 .session-avatar {
-  font-size: 1.15rem;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: rgba(56, 189, 248, 0.2);
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .session-details {
   display: flex;
   flex-direction: column;
-  line-height: 1.2;
+  gap: 2px;
+  line-height: 1.15;
   text-align: left;
 }
 
 .session-details strong {
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   color: #FFFFFF;
+  white-space: nowrap;
 }
 
 .session-details .role-pill {
   margin-left: 0;
-  margin-top: 2px;
+  margin-top: 1px;
   align-self: flex-start;
+  font-size: 0.68rem;
+  padding: 1px 6px;
 }
 
 .admin-subtabs {
   display: flex;
-  gap: 8px;
+  gap: 4px;
+  flex-shrink: 1;
 }
 
 .admin-tab-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
-  background: transparent;
-  border: none;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  padding: 8px 16px;
+  padding: 6px 11px;
   border-radius: var(--radius-sm);
   cursor: pointer;
+  white-space: nowrap;
+}
+
+.admin-tab-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .admin-tab-btn.active {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(14, 165, 233, 0.2);
+  border-color: rgba(56, 189, 248, 0.45);
   color: #FFFFFF;
 }
 
 .btn-lock-exit {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   background: rgba(244, 63, 94, 0.12);
   border: 1px solid rgba(244, 63, 94, 0.35);
   color: #FB7185;
-  padding: 8px 16px;
+  padding: 6px 12px;
+  height: 34px;
   border-radius: var(--radius-sm);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .admin-tab-content {
@@ -1756,17 +1798,17 @@ body.kiosk-theme {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .admin-section-header h3 {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   color: #FFFFFF;
   margin-bottom: 2px;
 }
 
 .admin-section-header p {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
 }
 
@@ -1774,9 +1816,9 @@ body.kiosk-theme {
   background: linear-gradient(135deg, #0EA5E9, #2563EB);
   color: #FFFFFF;
   border: none;
-  padding: 10px 18px;
+  padding: 8px 16px;
   border-radius: var(--radius-sm);
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1784,7 +1826,7 @@ body.kiosk-theme {
 .admin-items-grid {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .admin-record-card {
@@ -1793,7 +1835,7 @@ body.kiosk-theme {
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-md);
-  padding: 14px 18px;
+  padding: 10px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1807,13 +1849,13 @@ body.kiosk-theme {
 }
 
 .record-main h4 {
-  font-size: 1rem;
+  font-size: 0.94rem;
   color: #FFFFFF;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 .record-main p {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
 }
 
@@ -2356,4 +2398,293 @@ button, .chip-item, .pill-btn, .admin-card-item {
   }
 }
 
+/* ========================================================
+   ANDROID 8.0 / CHROMIUM 61 FLEXBOX GAP & LAYOUT FIXES
+   ======================================================== */
 
+/* NUMERIC PIN MASKING & COMPACT PLACEHOLDERS */
+.pin-numeric-masked {
+  -webkit-text-security: disc !important;
+  text-security: disc !important;
+  font-family: monospace, sans-serif !important;
+  letter-spacing: 0.22em !important;
+  font-size: 1.15rem !important;
+  font-weight: 700 !important;
+  text-align: center;
+}
+
+.pin-numeric-masked::placeholder {
+  letter-spacing: normal !important;
+  font-size: 0.84rem !important;
+  font-weight: 400 !important;
+  font-family: var(--font-system) !important;
+  -webkit-text-security: none !important;
+  color: var(--text-dim) !important;
+}
+
+/* LOCK SCREEN AVATAR & PIN CARD */
+.pin-active-target-card {
+  display: flex !important;
+  align-items: center !important;
+  padding: 10px 14px !important;
+}
+
+.pin-target-avatar {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  border-radius: 50% !important;
+  background: rgba(56, 189, 248, 0.18) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+  color: #38BDF8 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 1rem !important;
+  font-weight: 800 !important;
+  flex-shrink: 0 !important;
+  margin-right: 14px !important;
+}
+
+.pin-target-info {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 !important;
+}
+
+.pin-indicator-dots .pin-dot:not(:last-child) {
+  margin-right: 12px !important;
+}
+
+/* TOP HEADER EXPLICIT MARGINS (ANDROID 8 COMPATIBILITY) */
+.header-brand .brand-logo {
+  margin-right: 10px !important;
+  flex-shrink: 0 !important;
+}
+
+.clock-display .clock-icon {
+  margin-right: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+.stats-group .stat-badge:not(:last-child) {
+  margin-right: 8px !important;
+}
+
+.stat-badge .status-indicator-dot {
+  margin-right: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+.stat-badge .stat-text {
+  margin-right: 4px !important;
+}
+
+.nav-segmented .nav-segment-btn:not(:last-child) {
+  margin-right: 4px !important;
+}
+
+.nav-segment-btn svg {
+  margin-right: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+/* SUBHEADER FILTERS & SEARCH */
+.pill-filters .pill-btn:not(:last-child) {
+  margin-right: 8px !important;
+}
+
+.pill-btn .dot-sm {
+  margin-right: 7px !important;
+  flex-shrink: 0 !important;
+}
+
+.pill-btn .pill-count {
+  margin-left: 8px !important;
+}
+
+.toolbar-right .btn-toolbar-pin {
+  margin-right: 10px !important;
+}
+
+.btn-toolbar-pin svg {
+  margin-right: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+.search-input-wrapper .search-icon {
+  margin-right: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+/* KEY CARDS SPACING */
+.card-main-info .key-avatar-box {
+  margin-right: 12px !important;
+  flex-shrink: 0 !important;
+}
+
+.key-card-location svg {
+  margin-right: 5px !important;
+  flex-shrink: 0 !important;
+}
+
+.status-chip .dot-sm {
+  margin-right: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+.btn-card-action svg {
+  margin-right: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+/* MODAL HEADERS & ACTIONS */
+.modal-key-banner .modal-key-icon-box {
+  margin-right: 14px !important;
+  flex-shrink: 0 !important;
+}
+
+.modal-subtitle-row > *:not(:last-child) {
+  margin-right: 8px !important;
+}
+
+.modal-bottom-actions > *:not(:last-child) {
+  margin-right: 12px !important;
+}
+
+.modal-bottom-actions button svg {
+  margin-right: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+/* ADMIN DIRECTORY LIST */
+.admin-dir-title-row .admin-dir-icon {
+  margin-right: 12px !important;
+  flex-shrink: 0 !important;
+}
+
+.admin-directory-list .admin-card-item:not(:last-child) {
+  margin-bottom: 8px !important;
+}
+
+.admin-card-item .admin-card-avatar {
+  margin-right: 12px !important;
+  flex-shrink: 0 !important;
+}
+
+/* ADMIN TOP BAR & SUBTABS - PROFESSIONAL SIZING */
+.admin-subtabs .admin-tab-btn:not(:last-child) {
+  margin-right: 6px !important;
+}
+
+.admin-tab-btn {
+  padding: 6px 12px !important;
+  font-size: 0.8rem !important;
+}
+
+.admin-tab-btn svg {
+  margin-right: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+.admin-top-right > *:not(:last-child) {
+  margin-right: 8px !important;
+}
+
+.admin-session-info .session-avatar {
+  margin-right: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+.btn-lock-exit svg {
+  margin-right: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+/* ADMIN RECORD ACTION BUTTONS */
+.record-actions {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.record-actions > *:not(:last-child) {
+  margin-right: 8px !important;
+}
+
+.btn-action-outline {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 32px !important;
+  padding: 0 14px !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  border-radius: var(--radius-sm) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--text-muted) !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+}
+
+.btn-action-outline:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  color: #FFFFFF !important;
+}
+
+.btn-action-delete {
+  color: #F87171 !important;
+  background: rgba(239, 68, 68, 0.08) !important;
+  border-color: rgba(239, 68, 68, 0.28) !important;
+}
+
+.btn-action-delete:hover {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border-color: rgba(239, 68, 68, 0.5) !important;
+  color: #FFFFFF !important;
+}
+
+.btn-promote-admin {
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  color: #38BDF8 !important;
+}
+
+.btn-promote-admin:hover,
+.btn-promote-admin:active {
+  background: rgba(56, 189, 248, 0.15) !important;
+  color: #FFFFFF !important;
+}
+
+/* === STORAGE DEVICES (PENDRIVES / DISCOS DUROS) === */
+.dot-sm.cyan {
+  background: #06B6D4;
+  box-shadow: 0 0 8px rgba(6, 182, 212, 0.8);
+}
+
+.pill-btn.pill-storage.active {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(37, 99, 235, 0.3));
+  border-color: rgba(34, 211, 238, 0.55);
+  box-shadow: 0 4px 16px rgba(6, 182, 212, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.admin-header-actions .btn-action-primary:not(:last-child) {
+  margin-right: 10px;
+}
+
+.key-slot-card.card-storage .key-avatar-box {
+  background: rgba(6, 182, 212, 0.14);
+  border-color: rgba(34, 211, 238, 0.3);
+  color: #22D3EE;
+}
+
+.key-slot-card.card-storage .card-cat-badge {
+  background: rgba(6, 182, 212, 0.15);
+  color: #67E8F9;
+  border-color: rgba(34, 211, 238, 0.3);
+}

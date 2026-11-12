@@ -45,8 +45,14 @@ const CATEGORY_ICONS = {
   'Administración': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>`,
   'Vehículos': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>`,
   'Servicios': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>`,
-  'Seguridad': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`
+  'Seguridad': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`,
+  'Pendrives / USB': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="7" width="10" height="14" rx="2"></rect><path d="M9 7V3h6v4"></path><line x1="11" y1="5" x2="11" y2="5.01"></line><line x1="13" y1="5" x2="13" y2="5.01"></line><line x1="10" y1="12" x2="14" y2="12"></line></svg>`,
+  'Discos Duros': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="12" cy="11" r="3"></circle><circle cx="12" cy="11" r="0.5"></circle><line x1="7" y1="17" x2="7.01" y2="17"></line><line x1="11" y1="17" x2="17" y2="17"></line></svg>`
 };
+
+function isStorageDevice(cat) {
+  return cat === 'Pendrives / USB' || cat === 'Discos Duros';
+}
 
 function getCategoryIcon(cat) {
   return CATEGORY_ICONS[cat] || `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"></circle><path d="m11.5 11.5 8.5-8.5v4h4v4h-2v2h-2v2"></path></svg>`;
@@ -59,12 +65,40 @@ document.addEventListener('DOMContentLoaded', () => {
   initNavigation();
   initKeypad();
   initModals();
+  initPinAutoDismiss();
   loadAllData();
 
   elapsedUpdateInterval = setInterval(() => {
     updateElapsedTimers();
   }, 30000);
 });
+
+function initPinAutoDismiss() {
+  const pinInputs = document.querySelectorAll('#borrowInputPin, #returnInputPin, #inputCurrentPin, #inputNewPin, #inputConfirmPin, #changePinCurrent, #changePinNew, #changePinConfirm, #adminUserPin, #adminUserPinConfirm, .pin-numeric-masked, input[type="tel"]');
+  pinInputs.forEach(input => {
+    if (input.dataset.pinDismissSetup) return;
+    input.dataset.pinDismissSetup = 'true';
+
+    const onPinChanged = () => {
+      const numericVal = input.value.replace(/\D/g, '');
+      if (numericVal !== input.value) {
+        input.value = numericVal;
+      }
+      if (numericVal.length >= 4) {
+        input.blur();
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+        if (window.AndroidBridge && typeof window.AndroidBridge.hideKeyboard === 'function') {
+          window.AndroidBridge.hideKeyboard();
+        }
+      }
+    };
+
+    input.addEventListener('input', onPinChanged);
+    input.addEventListener('keyup', onPinChanged);
+  });
+}
 
 /* ========================================================
    CLOCK & DATE
@@ -115,7 +149,7 @@ function loadKeys() {
       if (local) {
         keys = JSON.parse(local);
       } else {
-        keys = getInitialMockKeys();
+        keys = [];
         saveMockKeys();
       }
     }
@@ -134,10 +168,10 @@ function loadWorkers() {
       workers = JSON.parse(json);
     } else {
       const local = localStorage.getItem('mock_workers');
-      if (local && JSON.parse(local).some(w => w.name === 'José Alejandro Perea García' && w.department === 'Jefe de Proyecto')) {
+      if (local) {
         workers = JSON.parse(local);
       } else {
-        workers = getInitialMockWorkers();
+        workers = [];
         localStorage.setItem('mock_workers', JSON.stringify(workers));
       }
     }
@@ -156,7 +190,12 @@ function loadMovements() {
       movements = JSON.parse(json);
     } else {
       const local = localStorage.getItem('mock_movements');
-      movements = local ? JSON.parse(local) : [];
+      if (local !== null) {
+        movements = JSON.parse(local);
+      } else {
+        movements = [];
+        localStorage.setItem('mock_movements', JSON.stringify(movements));
+      }
     }
   } catch (e) {
     console.error('Error loading movements:', e);
@@ -175,6 +214,16 @@ function loadSettings() {
       const chkKiosk = document.getElementById('chkKioskMode');
       if (chkScreen && s.keep_screen_on) chkScreen.checked = (s.keep_screen_on === 'true');
       if (chkKiosk && s.kiosk_mode) chkKiosk.checked = (s.kiosk_mode === 'true');
+
+      const verEl = document.getElementById('appVersionDisplay');
+      if (verEl && typeof window.AndroidBridge.getAppVersionInfo === 'function') {
+        try {
+          const vInfo = JSON.parse(window.AndroidBridge.getAppVersionInfo());
+          verEl.textContent = `Versión instalada: v${vInfo.versionName} (Build ${vInfo.versionCode})`;
+        } catch (errV) {
+          verEl.textContent = 'Versión instalada: ' + window.AndroidBridge.getAppVersionInfo();
+        }
+      }
     }
   } catch (e) {
     console.error('Error loading settings:', e);
@@ -185,34 +234,32 @@ function loadAdministrators() {
   try {
     if (hasBridge()) {
       const json = window.AndroidBridge.getAdministrators();
-      administrators = JSON.parse(json).filter(a => a.name !== 'Administrador Principal' && a.name !== 'Roberto Sánchez');
+      administrators = JSON.parse(json);
       if (administrators.length === 0) {
         administrators = [
-          { id: 1, name: 'José Alejandro Perea García', pin: '1234', role: 'Jefe de Proyecto', created_at: Date.now() },
-          { id: 2, name: 'Alejandro Pérez Soto', pin: '1234', role: 'Coordinador Soporte', created_at: Date.now() },
-          { id: 3, name: 'Manuel Gonzalez Murcia', pin: '1234', role: 'Coordinador Soporte', created_at: Date.now() }
+          { id: 1, name: 'Administrador', pin: '1234', role: 'Administrador Total', created_at: Date.now() }
         ];
       }
     } else {
       const local = localStorage.getItem('mock_admins');
       if (local) {
-        administrators = JSON.parse(local).filter(a => a.name !== 'Administrador Principal' && a.name !== 'Roberto Sánchez' && a.role !== 'Responsable de Seguridad');
-        if (!administrators.some(a => a.name === 'José Alejandro Perea García')) { administrators = null; }
-        if (administrators) localStorage.setItem('mock_admins', JSON.stringify(administrators));
+        administrators = JSON.parse(local);
       }
       if (!administrators || administrators.length === 0) {
         const defaultPin = localStorage.getItem('mock_admin_pin') || '1234';
         administrators = [
-          { id: 1, name: 'José Alejandro Perea García', pin: defaultPin, role: 'Jefe de Proyecto', created_at: Date.now() },
-          { id: 2, name: 'Alejandro Pérez Soto', pin: '1234', role: 'Coordinador Soporte', created_at: Date.now() },
-          { id: 3, name: 'Manuel Gonzalez Murcia', pin: '1234', role: 'Coordinador Soporte', created_at: Date.now() }
+          { id: 1, name: 'Administrador', pin: defaultPin, role: 'Administrador Total', created_at: Date.now() }
         ];
         localStorage.setItem('mock_admins', JSON.stringify(administrators));
       }
     }
+
+    if (administrators.length > 0 && administrators[0].name === 'Administrador') {
+      administrators[0].role = 'Administrador Total';
+    }
   } catch (e) {
     console.error('Error loading administrators:', e);
-    administrators = [];
+    administrators = [{ id: 1, name: 'Administrador', pin: '1234', role: 'Administrador Total', created_at: Date.now() }];
   }
 
   if (!selectedAdminId || !administrators.some(a => a.id === selectedAdminId)) {
@@ -232,16 +279,30 @@ function renderKeys() {
   const grid = document.getElementById('keysGrid');
   if (!grid) return;
 
+  if (keys.length === 0) {
+    grid.innerHTML = `
+      <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text-tertiary);">
+        <div style="font-size: 2.5rem; margin-bottom: 12px; opacity: 0.6;">🔑</div>
+        <p style="font-size: 1.15rem; color: #FFFFFF; font-weight: 700; margin-bottom: 6px;">No hay llaves en el panel</p>
+        <span style="font-size: 0.9rem;">Accede a la pestaña <strong>Zona Supervisión &rarr; Catálogo</strong> para dar de alta llaves.</span>
+      </div>
+    `;
+    return;
+  }
+
   const filtered = keys.filter(k => {
     if (currentFilter === 'AVAILABLE' && k.status !== 'AVAILABLE') return false;
     if (currentFilter === 'IN_USE' && k.status !== 'IN_USE') return false;
+    if (currentFilter === 'KEYS_ONLY' && isStorageDevice(k.category)) return false;
+    if (currentFilter === 'STORAGE_ONLY' && !isStorageDevice(k.category)) return false;
     if (currentSearch) {
       const s = currentSearch.toLowerCase();
       const matchName = k.name && k.name.toLowerCase().includes(s);
       const matchCode = k.code && k.code.toLowerCase().includes(s);
       const matchLoc = k.location && k.location.toLowerCase().includes(s);
+      const matchCat = k.category && k.category.toLowerCase().includes(s);
       const matchBorrower = k.current_borrower_name && k.current_borrower_name.toLowerCase().includes(s);
-      return matchName || matchCode || matchLoc || matchBorrower;
+      return matchName || matchCode || matchLoc || matchCat || matchBorrower;
     }
     return true;
   });
@@ -249,7 +310,7 @@ function renderKeys() {
   if (filtered.length === 0) {
     grid.innerHTML = `
       <div style="grid-column: 1/-1; text-align: center; padding: 50px 20px; color: var(--text-tertiary);">
-        <p style="font-size: 1.15rem; color: #FFFFFF; font-weight: 700; margin-bottom: 6px;">No encontramos llaves con ese criterio</p>
+        <p style="font-size: 1.15rem; color: #FFFFFF; font-weight: 700; margin-bottom: 6px;">No encontramos elementos con ese criterio</p>
         <span style="font-size: 0.88rem;">Prueba a borrar la búsqueda o seleccionar otro filtro.</span>
       </div>
     `;
@@ -258,7 +319,8 @@ function renderKeys() {
 
   grid.innerHTML = filtered.map((k, index) => {
     const isAvail = (k.status === 'AVAILABLE');
-    const slotClass = isAvail ? 'slot-available' : 'slot-in-use';
+    const isStorage = isStorageDevice(k.category);
+    const slotClass = (isAvail ? 'slot-available' : 'slot-in-use') + (isStorage ? ' card-storage' : '');
     const iconSvg = getCategoryIcon(k.category);
 
     let borrowerHtml = '';
@@ -282,24 +344,28 @@ function renderKeys() {
       `;
     }
 
+    const borrowLabel = isStorage ? 'RETIRAR DISPOSITIVO' : 'LLEVARME LLAVE';
+    const returnLabel = isStorage ? 'DEVOLVER A CAJONERA' : 'DEVOLVER AL PANEL';
+    const availStatusText = isStorage ? 'EN CAJONERA NEVERA' : 'DISPONIBLE EN PANEL';
+
     const actionButton = isAvail
       ? `<button class="btn-card-action btn-action-borrow" onclick="openBorrowModal(${k.id})">
-           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+           ${isStorage ? iconSvg : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
              <circle cx="7.5" cy="15.5" r="5.5"></circle>
              <path d="m11.5 11.5 8.5-8.5v4h4v4h-2v2h-2v2"></path>
-           </svg>
-           <span>LLEVARME LLAVE</span>
+           </svg>`}
+           <span>${borrowLabel}</span>
          </button>`
       : `<button class="btn-card-action btn-action-return" onclick="openReturnModal(${k.id})">
            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
              <polyline points="9 14 4 9 9 4"></polyline>
              <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
            </svg>
-           <span>DEVOLVER AL PANEL</span>
+           <span>${returnLabel}</span>
          </button>`;
 
     const statusChip = isAvail
-      ? `<div class="status-chip chip-status-avail"><span class="live-pulse-dot"></span><span>DISPONIBLE EN PANEL</span></div>`
+      ? `<div class="status-chip chip-status-avail"><span class="live-pulse-dot"></span><span>${availStatusText}</span></div>`
       : `<div class="status-chip chip-status-used"><span class="live-pulse-dot"></span><span>EN USO ACTIVO</span></div>`;
 
     return `
@@ -340,18 +406,24 @@ function updateStats() {
   const availCount = keys.filter(k => k.status === 'AVAILABLE').length;
   const inUseCount = keys.filter(k => k.status === 'IN_USE').length;
   const totalCount = keys.length;
+  const storageCount = keys.filter(k => isStorageDevice(k.category)).length;
+  const keysOnlyCount = totalCount - storageCount;
 
   const statAvail = document.getElementById('statAvailable');
   const statInUse = document.getElementById('statInUse');
   const cntAll = document.getElementById('filterCountAll');
   const cntAvail = document.getElementById('filterCountAvail');
   const cntUsed = document.getElementById('filterCountUsed');
+  const cntKeys = document.getElementById('filterCountKeys');
+  const cntStorage = document.getElementById('filterCountStorage');
 
   if (statAvail) statAvail.textContent = availCount;
   if (statInUse) statInUse.textContent = inUseCount;
   if (cntAll) cntAll.textContent = totalCount;
   if (cntAvail) cntAvail.textContent = availCount;
   if (cntUsed) cntUsed.textContent = inUseCount;
+  if (cntKeys) cntKeys.textContent = keysOnlyCount;
+  if (cntStorage) cntStorage.textContent = storageCount;
 }
 
 function updateElapsedTimers() {
@@ -469,10 +541,22 @@ window.openBorrowModal = function(keyId) {
 
   vibrate(30);
 
+  const isStorage = isStorageDevice(selectedKey.category);
   document.getElementById('borrowModalKeyName').textContent = selectedKey.name;
   document.getElementById('borrowModalKeyCode').textContent = selectedKey.code;
   const locEl = document.getElementById('borrowModalKeyLoc');
-  if (locEl) locEl.textContent = selectedKey.location || 'Instalación General';
+  if (locEl) locEl.textContent = selectedKey.location || (isStorage ? 'Cajonera de la nevera' : 'Instalación General');
+
+  const lblStep1 = document.getElementById('borrowStep1Label');
+  if (lblStep1) lblStep1.textContent = isStorage ? '¿Quién se lleva el dispositivo hoy?' : '¿Quién se lleva la llave hoy?';
+  const discEl = document.getElementById('borrowDisclaimerText');
+  if (discEl) {
+    discEl.textContent = isStorage
+      ? 'Al firmar, confirmas que recibes el pendrive / disco duro en buen estado y te comprometes a devolverlo a la cajonera de la nevera al terminar.'
+      : 'Al firmar, confirmas que recibes la llave en buen estado y te comprometes a devolverla al panel al terminar tu tarea.';
+  }
+  const btnBorrowTxt = document.getElementById('btnConfirmBorrowText');
+  if (btnBorrowTxt) btnBorrowTxt.textContent = isStorage ? 'Confirmar y Retirar Dispositivo' : 'Confirmar y Llevarme la Llave';
 
   document.getElementById('borrowInputName').value = '';
   document.getElementById('borrowInputDept').value = '';
@@ -491,6 +575,13 @@ window.openBorrowModal = function(keyId) {
 
   clearBorrowSignature();
   document.getElementById('modalBorrow').classList.remove('hidden');
+
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
+  if (window.AndroidBridge && typeof window.AndroidBridge.hideKeyboard === 'function') {
+    window.AndroidBridge.hideKeyboard();
+  }
 };
 
 window.selectQuickWorker = function(name, dept) {
@@ -506,8 +597,16 @@ window.selectQuickWorker = function(name, dept) {
 
   const pinInput = document.getElementById('borrowInputPin');
   if (pinInput) {
-    pinInput.value = '1234';
+    pinInput.value = '';
   }
+
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
+  if (window.AndroidBridge && typeof window.AndroidBridge.hideKeyboard === 'function') {
+    window.AndroidBridge.hideKeyboard();
+  }
+  initPinAutoDismiss();
 };
 
 function confirmBorrow() {
@@ -607,8 +706,13 @@ window.openReturnModal = function(keyId) {
 
   vibrate(30);
 
+  const isStorage = isStorageDevice(selectedKey.category);
   document.getElementById('returnModalKeyName').textContent = selectedKey.name;
   document.getElementById('returnModalKeyCode').textContent = selectedKey.code;
+  const retBadge = document.getElementById('returnModalBadge');
+  if (retBadge) retBadge.textContent = isStorage ? 'REGISTRAR DEVOLUCIÓN EN CAJONERA' : 'REGISTRAR DEVOLUCIÓN EN PANEL';
+  const btnRetTxt = document.getElementById('btnConfirmReturnText');
+  if (btnRetTxt) btnRetTxt.textContent = isStorage ? 'Confirmar Devolución en Cajonera' : 'Confirmar Devolución en Panel';
 
   document.getElementById('returnBorrowerName').textContent = selectedKey.current_borrower_name || '-';
   document.getElementById('returnBorrowerDept').textContent = selectedKey.current_borrower_dept || '-';
@@ -622,10 +726,18 @@ window.openReturnModal = function(keyId) {
 
   document.getElementById('returnInputNotes').value = '';
   const pinInput = document.getElementById('returnInputPin');
-  if (pinInput) pinInput.value = '1234';
+  if (pinInput) pinInput.value = '';
   clearReturnSignature();
 
   document.getElementById('modalReturn').classList.remove('hidden');
+
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
+  if (window.AndroidBridge && typeof window.AndroidBridge.hideKeyboard === 'function') {
+    window.AndroidBridge.hideKeyboard();
+  }
+  initPinAutoDismiss();
 };
 
 function confirmReturn() {
@@ -792,6 +904,15 @@ function initSignaturePads() {
 function setupCanvas(canvas, ctx, onDrawCallback) {
   let isDown = false;
 
+  function dismissKeyboard() {
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+    if (window.AndroidBridge && typeof window.AndroidBridge.hideKeyboard === 'function') {
+      window.AndroidBridge.hideKeyboard();
+    }
+  }
+
   function getPos(e) {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
@@ -806,6 +927,7 @@ function setupCanvas(canvas, ctx, onDrawCallback) {
 
   function start(e) {
     e.preventDefault();
+    dismissKeyboard();
     isDown = true;
     const { x, y } = getPos(e);
     ctx.lineWidth = 3.5;
@@ -829,6 +951,7 @@ function setupCanvas(canvas, ctx, onDrawCallback) {
     if (!isDown) return;
     e.preventDefault();
     isDown = false;
+    dismissKeyboard();
   }
 
   canvas.addEventListener('mousedown', start);
@@ -1062,7 +1185,7 @@ function lockAdmin() {
 }
 
 function applyRolePermissions(role) {
-  const isSuperAdmin = (role === 'Administrador Total');
+  const isSuperAdmin = (!role || role === 'Administrador Total' || role === 'Administrador' || role === 'Jefe de Proyecto' || role === 'Coordinador Soporte');
 
   // Pestañas restringidas
   const kioskTabBtn = document.querySelector('.admin-tab-btn[data-subtab="adminKiosk"]');
@@ -1099,6 +1222,11 @@ function renderAdminKeys() {
   const list = document.getElementById('adminKeysList');
   if (!list) return;
 
+  if (keys.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-muted);">Catálogo vacío. Pulsa "+ Nueva Llave" para registrar la primera llave.</div>`;
+    return;
+  }
+
   list.innerHTML = keys.map(k => `
     <div class="admin-record-card">
       <div class="record-main">
@@ -1117,6 +1245,11 @@ function renderAdminWorkers() {
   const list = document.getElementById('adminWorkersList');
   if (!list) return;
 
+  if (workers.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text-muted);">No hay compañeros dados de alta. Pulsa "+ Nuevo Compañero" para registrar el primero.</div>`;
+    return;
+  }
+
   list.innerHTML = workers.map(w => `
     <div class="admin-record-card">
       <div class="record-main">
@@ -1124,11 +1257,30 @@ function renderAdminWorkers() {
         <p>${escapeHtml(w.department || 'Sin Dpto.')} • <span style="color:var(--text-tertiary);"><span style="color:#A78BFA;font-weight:700;">PIN:</span> ••••</span></p>
       </div>
       <div class="record-actions">
+        <button class="btn-action-outline btn-promote-admin" onclick="promoteWorkerToAdmin('${escapeHtml(w.name)}')">⭐ Hacer Administrador</button>
         <button class="btn-action-outline" style="border-color: rgba(168,85,247,0.4); color: #C084FC;" onclick="openChangePinModal(${w.id})">Cambiar PIN</button>
         <button class="btn-action-outline btn-action-delete" onclick="deleteWorker(${w.id})">Eliminar</button>
       </div>
     </div>
   `).join('');
+}
+
+window.promoteWorkerToAdmin = function(workerName) {
+  const w = workers.find(item => item.name === workerName);
+  document.getElementById('adminUserName').value = workerName;
+  document.getElementById('adminUserRole').value = 'Supervisor de Turno';
+  document.getElementById('adminUserPin').value = '';
+  document.getElementById('adminUserPinConfirm').value = '';
+  populateAdminUserWorkerSelect(workerName);
+  document.getElementById('modalAdminUser').classList.remove('hidden');
+  initPinAutoDismiss();
+};
+
+function populateAdminUserWorkerSelect(selectedName) {
+  const sel = document.getElementById('adminUserSelectWorker');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">-- Elige un compañero o escribe su nombre abajo --</option>' +
+    workers.map(w => `<option value="${escapeHtml(w.name)}" ${selectedName === w.name ? 'selected' : ''}>${escapeHtml(w.name)} (${escapeHtml(w.department || 'Técnico')})</option>`).join('');
 }
 
 window.openEditKeyModal = function(keyId) {
@@ -1154,13 +1306,19 @@ window.deleteKey = async function(keyId) {
   if (!ok) return;
 
   if (hasBridge()) {
-    window.AndroidBridge.deleteKey(keyId);
-  } else {
-    keys = keys.filter(k => k.id !== keyId);
+    try {
+      window.AndroidBridge.deleteKey(keyId);
+    } catch (e) {
+      console.error('Error deleteKey bridge:', e);
+    }
+  }
+  keys = keys.filter(k => String(k.id) !== String(keyId));
+  if (!hasBridge()) {
     saveMockKeys();
   }
   showToast('Llave retirada del catálogo');
-  loadKeys();
+  renderKeys();
+  updateStats();
   renderAdminKeys();
 };
 
@@ -1175,14 +1333,19 @@ window.deleteWorker = async function(workerId) {
   if (!ok) return;
 
   if (hasBridge()) {
-    window.AndroidBridge.deleteWorker(workerId);
-  } else {
-    workers = workers.filter(w => w.id !== workerId);
+    try {
+      window.AndroidBridge.deleteWorker(workerId);
+    } catch (e) {
+      console.error('Error deleteWorker bridge:', e);
+    }
+  }
+  workers = workers.filter(w => String(w.id) !== String(workerId));
+  if (!hasBridge()) {
     localStorage.setItem('mock_workers', JSON.stringify(workers));
   }
   showToast('Compañero retirado de la lista habitual');
-  loadWorkers();
   renderAdminWorkers();
+  populateChangePinWorkerSelect();
 };
 
 function renderAdminMovements() {
@@ -1194,7 +1357,7 @@ function renderAdminMovements() {
     return;
   }
 
-  const canDelete = (currentAdminUser && currentAdminUser.role === 'Administrador Total');
+  const canDelete = (!currentAdminUser || currentAdminUser.role === 'Administrador Total' || currentAdminUser.role === 'Administrador' || currentAdminUser.role === 'Jefe de Proyecto' || currentAdminUser.role === 'Coordinador Soporte');
 
   list.innerHTML = movements.map((m, idx) => {
     const regId = `REG-${String(movements.length - idx).padStart(3, '0')}`;
@@ -1232,15 +1395,22 @@ window.adminDeleteMovement = async function(movementId) {
   if (!ok) return;
 
   if (hasBridge()) {
-    const resStr = window.AndroidBridge.deleteMovement(movementId);
-    const res = JSON.parse(resStr);
-    showToast(res.message, !res.success);
+    try {
+      const resStr = window.AndroidBridge.deleteMovement(movementId);
+      const res = JSON.parse(resStr);
+      showToast(res.message || 'Registro eliminado del historial', !res.success);
+    } catch (e) {
+      console.error('Error deleteMovement bridge:', e);
+      showToast('Registro eliminado del historial');
+    }
   } else {
-    movements = movements.filter(m => m.id !== movementId);
-    localStorage.setItem('mock_movements', JSON.stringify(movements));
     showToast('Registro eliminado del historial');
   }
-  loadMovements();
+  movements = movements.filter(m => String(m.id) !== String(movementId));
+  if (!hasBridge()) {
+    localStorage.setItem('mock_movements', JSON.stringify(movements));
+  }
+  renderHistory();
   renderAdminMovements();
 };
 
@@ -1255,15 +1425,22 @@ window.adminClearAllHistory = async function() {
   if (!ok) return;
 
   if (hasBridge()) {
-    const resStr = window.AndroidBridge.clearAllMovements();
-    const res = JSON.parse(resStr);
-    showToast(res.message, !res.success);
+    try {
+      const resStr = window.AndroidBridge.clearAllMovements();
+      const res = JSON.parse(resStr);
+      showToast(res.message || 'Historial vaciado correctamente', !res.success);
+    } catch (e) {
+      console.error('Error clearAllMovements bridge:', e);
+      showToast('Historial vaciado correctamente');
+    }
   } else {
-    movements = [];
-    localStorage.setItem('mock_movements', JSON.stringify([]));
     showToast('Historial vaciado correctamente');
   }
-  loadMovements();
+  movements = [];
+  if (!hasBridge()) {
+    localStorage.setItem('mock_movements', JSON.stringify([]));
+  }
+  renderHistory();
   renderAdminMovements();
 };
 
@@ -1276,24 +1453,46 @@ function renderAdminUsers() {
     return;
   }
 
-  list.innerHTML = administrators.map(a => `
-    <div class="admin-record-card">
-      <div class="record-main">
-        <h4>${escapeHtml(a.name)} <span class="role-pill">${escapeHtml(a.role || 'Supervisor')}</span></h4>
-        <p>🔑 Código PIN Personal: <strong>••••</strong> • Acceso a la gestión del panel</p>
+  const currentId = currentAdminUser ? currentAdminUser.id : selectedAdminId;
+
+  list.innerHTML = administrators.map(a => {
+    const isSelf = (currentId !== null && currentId !== undefined && String(a.id) === String(currentId)) ||
+                   (currentAdminUser && a.name === currentAdminUser.name);
+
+    let actionHtml;
+    if (isSelf) {
+      actionHtml = `<span style="font-size:0.8rem; color:#38BDF8; font-weight:700; padding:6px 10px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); border-radius:6px; display:inline-flex; align-items:center; gap:4px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span>Sesión actual (Tú)</span>
+      </span>`;
+    } else if (administrators.length > 1) {
+      actionHtml = `<button class="btn-action-outline btn-action-delete" onclick="adminDeleteAdmin(${a.id})">Eliminar</button>`;
+    } else {
+      actionHtml = `<span style="font-size:0.8rem; color:var(--text-muted); padding:6px 10px;">Supervisor Principal</span>`;
+    }
+
+    return `
+      <div class="admin-record-card">
+        <div class="record-main">
+          <h4>${escapeHtml(a.name)} <span class="role-pill">${escapeHtml(a.role || 'Supervisor')}</span></h4>
+          <p>🔑 Código PIN Personal: <strong>••••</strong> • Acceso a la gestión del panel</p>
+        </div>
+        <div class="record-actions">
+          ${actionHtml}
+        </div>
       </div>
-      <div class="record-actions">
-        ${administrators.length > 1 ? `
-          <button class="btn-action-outline btn-action-delete" onclick="adminDeleteAdmin(${a.id})">Eliminar</button>
-        ` : `
-          <span style="font-size:0.8rem; color:var(--text-muted); padding:6px 10px;">Supervisor Principal</span>
-        `}
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 window.adminDeleteAdmin = async function(adminId) {
+  const currentId = currentAdminUser ? currentAdminUser.id : selectedAdminId;
+  const targetAdmin = administrators.find(a => String(a.id) === String(adminId));
+  if ((currentId && String(adminId) === String(currentId)) || (currentAdminUser && targetAdmin && targetAdmin.name === currentAdminUser.name)) {
+    showToast('No puedes eliminar tu propia cuenta en sesión activa', true);
+    return;
+  }
+
   if (administrators.length <= 1) {
     showToast('Debe mantenerse al menos un supervisor activo en el sistema', true);
     return;
@@ -1308,15 +1507,23 @@ window.adminDeleteAdmin = async function(adminId) {
   if (!ok) return;
 
   if (hasBridge()) {
-    const resStr = window.AndroidBridge.deleteAdministrator(adminId);
-    const res = JSON.parse(resStr);
-    showToast(res.message, !res.success);
+    try {
+      const resStr = window.AndroidBridge.deleteAdministrator(adminId);
+      const res = JSON.parse(resStr);
+      showToast(res.message || 'Supervisor eliminado correctamente', !res.success);
+    } catch (e) {
+      console.error('Error deleteAdministrator bridge:', e);
+      showToast('Supervisor eliminado correctamente');
+    }
   } else {
-    administrators = administrators.filter(a => a.id !== adminId);
-    localStorage.setItem('mock_admins', JSON.stringify(administrators));
     showToast('Supervisor eliminado correctamente');
   }
-  loadAdministrators();
+  administrators = administrators.filter(a => String(a.id) !== String(adminId));
+  if (!hasBridge()) {
+    localStorage.setItem('mock_admins', JSON.stringify(administrators));
+  }
+  renderAdminUsers();
+  renderLockAdmins();
 };
 
 /* ========================================================
@@ -1416,6 +1623,12 @@ function initNavigation() {
 function populateChangePinWorkerSelect() {
   const sel = document.getElementById('changePinWorkerSelect');
   if (!sel) return;
+  if (!workers || workers.length === 0) {
+    sel.innerHTML = administrators.map(a => `
+      <option value="admin_${a.id}">${escapeHtml(a.name)} (${escapeHtml(a.role || 'Supervisor')})</option>
+    `).join('');
+    return;
+  }
   sel.innerHTML = workers.map(w => `
     <option value="${w.id}">${escapeHtml(w.name)} (${escapeHtml(w.department || 'Técnico')})</option>
   `).join('');
@@ -1458,11 +1671,55 @@ window.openChangePinModal = function(workerId = null) {
 
 function saveChangePin() {
   const sel = document.getElementById('changePinWorkerSelect');
-  var workerId = (sel && sel.value) ? parseInt(sel.value) : 0;
+  const selVal = (sel && sel.value) ? sel.value : '';
   const currentPin = document.getElementById('changePinCurrent').value.trim();
   const newPin = document.getElementById('changePinNew').value.trim();
   const confirmPin = document.getElementById('changePinConfirm').value.trim();
 
+  if (!newPin || newPin.length < 4) {
+    showToast('El nuevo PIN debe tener al menos 4 dígitos numéricos', true);
+    document.getElementById('changePinNew').focus();
+    return;
+  }
+
+  if (newPin !== confirmPin) {
+    showToast('Los campos de nuevo PIN no coinciden entre sí', true);
+    document.getElementById('changePinConfirm').focus();
+    return;
+  }
+
+  if (selVal.startsWith('admin_')) {
+    const adminId = parseInt(selVal.replace('admin_', ''));
+    if (!currentPin) {
+      showToast('Introduce tu PIN actual', true);
+      document.getElementById('changePinCurrent').focus();
+      return;
+    }
+    if (hasBridge()) {
+      const resStr = window.AndroidBridge.updateAdminPin(currentPin, newPin);
+      const res = JSON.parse(resStr);
+      if (!res.success) {
+        showToast(res.message || 'El PIN actual introducido no es correcto', true);
+        return;
+      }
+    } else {
+      const targetAdmin = administrators.find(a => a.id === adminId) || administrators[0];
+      if (targetAdmin && String(targetAdmin.pin) !== String(currentPin)) {
+        showToast('El PIN actual introducido no es correcto', true);
+        return;
+      }
+      if (targetAdmin) targetAdmin.pin = newPin;
+      localStorage.setItem('mock_admin_pin', newPin);
+      localStorage.setItem('mock_admins', JSON.stringify(administrators));
+    }
+    vibrate(40);
+    showToast('¡PIN de Administrador actualizado con éxito!');
+    safeClass('modalChangePin', 'add', 'hidden');
+    loadAdministrators();
+    return;
+  }
+
+  var workerId = parseInt(selVal) || 0;
   const worker = workers.find(w => w.id === workerId);
   if (!worker) {
     showToast('Selecciona un usuario válido', true);
@@ -1646,7 +1903,31 @@ function initModals() {
     document.getElementById('keyFormName').value = '';
     document.getElementById('keyFormCode').value = '';
     document.getElementById('keyFormLoc').value = '';
+    document.getElementById('keyFormCat').value = 'IT / Servidores';
     document.getElementById('modalKeyForm').classList.remove('hidden');
+  });
+
+  // Add Storage Device (Pendrive / HDD in Fridge Drawer)
+  safeOn('btnOpenAddStorage', 'click', () => {
+    document.getElementById('keyFormTitle').textContent = 'Añadir Pendrive / Disco Duro';
+    document.getElementById('keyFormId').value = '0';
+    document.getElementById('keyFormName').value = '';
+    document.getElementById('keyFormCode').value = '';
+    document.getElementById('keyFormLoc').value = 'Cajonera de la nevera';
+    document.getElementById('keyFormCat').value = 'Pendrives / USB';
+    document.getElementById('modalKeyForm').classList.remove('hidden');
+  });
+
+  safeOn('keyFormCat', 'change', (e) => {
+    const idVal = document.getElementById('keyFormId').value;
+    if (idVal !== '0') return;
+    const locInput = document.getElementById('keyFormLoc');
+    if (!locInput) return;
+    if (isStorageDevice(e.target.value)) {
+      if (!locInput.value.trim()) locInput.value = 'Cajonera de la nevera';
+    } else if (locInput.value.trim() === 'Cajonera de la nevera') {
+      locInput.value = '';
+    }
   });
 
   safeOn('btnCloseKeyForm', 'click', () => {
@@ -1669,19 +1950,33 @@ function initModals() {
     }
 
     if (id > 0) {
-      if (hasBridge()) window.AndroidBridge.updateKey(id, name, code, loc, cat);
-      else {
+      if (hasBridge()) {
+        const resStr = window.AndroidBridge.updateKey(id, name, code, loc, cat);
+        try {
+          const res = JSON.parse(resStr);
+          showToast(res.message || 'Ficha de la llave actualizada con éxito', !res.success);
+        } catch (e) {
+          showToast('Ficha de la llave actualizada con éxito');
+        }
+      } else {
         const k = keys.find(item => item.id === id);
         if (k) { k.name = name; k.code = code; k.location = loc; k.category = cat; saveMockKeys(); }
+        showToast('Ficha de la llave actualizada con éxito');
       }
-      showToast('Ficha de la llave actualizada con éxito');
     } else {
-      if (hasBridge()) window.AndroidBridge.addKey(name, code, loc, cat);
-      else {
+      if (hasBridge()) {
+        const resStr = window.AndroidBridge.addKey(name, code, loc, cat);
+        try {
+          const res = JSON.parse(resStr);
+          showToast(res.message || 'Nueva llave añadida al catálogo', !res.success);
+        } catch (e) {
+          showToast('Nueva llave añadida al catálogo');
+        }
+      } else {
         keys.push({ id: Date.now(), name, code, location: loc, category: cat, status: 'AVAILABLE', is_active: 1 });
         saveMockKeys();
+        showToast('Nueva llave añadida al catálogo del panel');
       }
-      showToast('Nueva llave añadida al catálogo del panel');
     }
     document.getElementById('modalKeyForm').classList.add('hidden');
     loadKeys();
@@ -1714,12 +2009,18 @@ function initModals() {
     }
 
     if (hasBridge()) {
-      window.AndroidBridge.addWorker(name, dni, dept);
+      const resStr = window.AndroidBridge.addWorker(name, dni, dept);
+      try {
+        const res = JSON.parse(resStr);
+        showToast(res.message || 'Compañero añadido a la lista habitual', !res.success);
+      } catch (e) {
+        showToast('Compañero añadido a la lista habitual');
+      }
     } else {
-      workers.push({ id: Date.now(), name, dni, department: dept, is_active: 1 });
+      workers.push({ id: Date.now(), name, dni, department: dept, pin: '1234', is_active: 1 });
       localStorage.setItem('mock_workers', JSON.stringify(workers));
+      showToast('Compañero añadido a la lista habitual');
     }
-    showToast('Compañero añadido a la lista habitual');
     document.getElementById('modalWorkerForm').classList.add('hidden');
     loadWorkers();
     renderAdminWorkers();
@@ -1733,6 +2034,50 @@ function initModals() {
   safeOn('chkKioskMode', 'change', (e) => {
     if (hasBridge()) window.AndroidBridge.setKioskMode(e.target.checked);
   });
+
+  safeOn('btnUpdateApp', 'click', () => {
+    if (hasBridge() && typeof window.AndroidBridge.promptApkUpdate === 'function') {
+      window.AndroidBridge.promptApkUpdate();
+    } else {
+      showToast('Actualizador disponible solo en el dispositivo Android', true);
+    }
+  });
+
+  safeOn('btnPickApk', 'click', () => {
+    if (hasBridge() && typeof window.AndroidBridge.openApkPicker === 'function') {
+      window.AndroidBridge.openApkPicker();
+    } else {
+      showToast('Selector de archivo disponible solo en Android', true);
+    }
+  });
+
+  // Copia de seguridad y migración
+  safeOn('btnExportBackup', 'click', () => {
+    window.exportSystemBackup();
+  });
+
+  safeOn('btnImportBackup', 'click', () => {
+    const fileInput = document.getElementById('fileImportBackupInput');
+    if (hasBridge() && typeof window.AndroidBridge.openBackupPicker === 'function') {
+      window.AndroidBridge.openBackupPicker();
+    } else if (fileInput) {
+      fileInput.click();
+    }
+  });
+
+  const fileInputEl = document.getElementById('fileImportBackupInput');
+  if (fileInputEl) {
+    fileInputEl.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        window.handleImportedBackupJson(evt.target.result);
+        fileInputEl.value = '';
+      };
+      reader.readAsText(file);
+    });
+  }
 
   // Change PIN
   safeOn('btnSaveNewPin', 'click', () => {
@@ -1788,11 +2133,23 @@ function initModals() {
   // Multi-Admin Form Modal
   safeOn('btnOpenAddAdmin', 'click', () => {
     document.getElementById('adminUserName').value = '';
-    document.getElementById('adminUserRole').value = 'Administrador Total';
+    document.getElementById('adminUserRole').value = 'Supervisor de Turno';
     document.getElementById('adminUserPin').value = '';
     document.getElementById('adminUserPinConfirm').value = '';
+    populateAdminUserWorkerSelect('');
     document.getElementById('modalAdminUser').classList.remove('hidden');
   });
+
+  const selAdminWorker = document.getElementById('adminUserSelectWorker');
+  if (selAdminWorker) {
+    selAdminWorker.addEventListener('change', () => {
+      if (selAdminWorker.value) {
+        document.getElementById('adminUserName').value = selAdminWorker.value;
+        document.getElementById('adminUserPin').value = '';
+        document.getElementById('adminUserPinConfirm').value = '';
+      }
+    });
+  }
 
   safeOn('btnCloseAdminUserModal', 'click', () => {
     document.getElementById('modalAdminUser').classList.add('hidden');
@@ -1863,6 +2220,21 @@ function initModals() {
     safeClass('modalChangePin', 'add', 'hidden');
   });
   safeOn('btnSaveChangePin', 'click', saveChangePin);
+
+  // Auto-dismiss numeric keyboard on 4 digits entry
+  ['borrowInputPin', 'returnInputPin', 'changePinNew', 'changePinConfirm', 'inputNewPin', 'inputConfirmPin', 'adminUserPin', 'adminUserPinConfirm'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', () => {
+        if (el.value && el.value.length >= 4) {
+          el.blur();
+          if (window.AndroidBridge && typeof window.AndroidBridge.hideKeyboard === 'function') {
+            window.AndroidBridge.hideKeyboard();
+          }
+        }
+      });
+    }
+  });
 }
 
 let confirmDialogResolver = null;
@@ -1965,54 +2337,11 @@ function vibrate(ms) {
    MOCK HELPERS FOR BROWSER PREVIEW
    ======================================================== */
 function getInitialMockKeys() {
-  return [
-    { id: 1, name: 'CPD / Sala de Servidores Principal', code: 'LL-CPD-01', location: 'Planta 0 - Sala Técnica', category: 'IT / Servidores', status: 'AVAILABLE', is_active: 1 },
-    { id: 2, name: 'Almacén Central / Stock', code: 'LL-ALM-01', location: 'Nave Principal - Muelle 2', category: 'Almacén', status: 'AVAILABLE', is_active: 1 },
-    { id: 3, name: 'CPD Secundario / Telecomunicaciones', code: 'LL-CPD-02', location: 'Torre B - Planta 2', category: 'IT / Servidores', status: 'AVAILABLE', is_active: 1 },
-    { id: 4, name: 'Cuadro Eléctrico General', code: 'LL-ELEC-01', location: 'Sótano -1 Técnico', category: 'Electricidad', status: 'AVAILABLE', is_active: 1 },
-    { id: 5, name: 'Sala de Climatización y Racks', code: 'LL-CLIM-01', location: 'Azotea / Cubierta', category: 'Mantenimiento', status: 'AVAILABLE', is_active: 1 },
-    { id: 6, name: 'Archivo Documental Confidencial', code: 'LL-ARCH-01', location: 'Edificio Central P1', category: 'Administración', status: 'AVAILABLE', is_active: 1 },
-    { id: 7, name: 'Furgoneta Empresa (0482-KRT)', code: 'LL-VEH-01', location: 'Parking Exterior Plaza 12', category: 'Vehículos', status: 'AVAILABLE', is_active: 1 },
-    { id: 8, name: 'Cuarto Limpieza y Químicos', code: 'LL-LIMP-01', location: 'Pasillo Lateral Servicios', category: 'Servicios', status: 'AVAILABLE', is_active: 1 }
-  ];
+  return [];
 }
 
 function getInitialMockWorkers() {
-  return [
-    { id: 1, name: 'José Alejandro Perea García', dni: 'alejandro.perea.ext', department: 'Jefe de Proyecto', pin: '1234', is_active: 1 },
-    { id: 2, name: 'Alejandro Pérez Soto', dni: 'alejandro.perez.soto.ext', department: 'Coordinador Soporte', pin: '1234', is_active: 1 },
-    { id: 3, name: 'Manuel Gonzalez Murcia', dni: 'manuel.gonzalez.murcia.ext', department: 'Coordinador Soporte', pin: '1234', is_active: 1 },
-    { id: 4, name: 'Antonio José Caba Romero', dni: 'antonio.caba.ext', department: 'Técnico de Seguridad', pin: '1234', is_active: 1 },
-    { id: 5, name: 'Andrés Galiano Sánchez', dni: 'andres.galiano.s.ext', department: 'Técnico N2', pin: '1234', is_active: 1 },
-    { id: 6, name: 'Juan Pedro Zapata Amador', dni: 'jpedro.zapata.ext', department: 'Técnico N2', pin: '1234', is_active: 1 },
-    { id: 7, name: 'Manuel Gil Navas', dni: 'manuel.gil.navas.ext', department: 'Técnico N2', pin: '1234', is_active: 1 },
-    { id: 8, name: 'Abraham Cartes Moya', dni: 'abraham.cartes.ext', department: 'Técnico N2', pin: '1234', is_active: 1 },
-    { id: 9, name: 'Sergio Marchal Tello', dni: 'sergio.marchal.tello.ext', department: 'Técnico N2', pin: '1234', is_active: 1 },
-    { id: 10, name: 'Francisco Ruedas Torvisco', dni: 'francisco.ruedas.torvisco.ext', department: 'Técnico N2', pin: '1234', is_active: 1 },
-    { id: 11, name: 'Pablo Alvarez Zambruno', dni: 'pablo.alvarez.z.ext', department: 'Técnico N2', pin: '1234', is_active: 1 },
-    { id: 12, name: 'Miguel Jorge Toledo Rengel', dni: 'miguel.toledo.rengel.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 13, name: 'Damián Ditaranto Davila', dni: 'damian.ditaranto.d.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 14, name: 'Enrique Velazquez Rubio', dni: 'enrique.velazquez.r.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 15, name: 'Alejandro Cuesta Gomez', dni: 'alejandro.cuesta.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 16, name: 'Juan Manuel Roman Mateo', dni: 'juanmanuel.roman.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 17, name: 'Rafael Ayuso Molina', dni: 'rafael.ayuso.m.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 18, name: 'Francisco de Borja Barrero Ramos', dni: 'francisco.barrero.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 19, name: 'Jose Lora Vela', dni: 'jose.lora.vela.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 20, name: 'Victoria Luisa Abril Gonzalez', dni: 'victorial.abril.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 21, name: 'Carlos Sanchez Rodriguez', dni: 'carlos.sanchez.ro.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 22, name: 'Daniel Gamboa Garcia', dni: 'daniel.gamboa.g.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 23, name: 'Claudia Cabello Vargas', dni: 'claudia.cabello.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 24, name: 'Antonio Gomez Camarena', dni: 'antonio.gomez.c.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 25, name: 'Pablo Escalante Sanchez', dni: 'pablo.escalante.s.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 26, name: 'Antonio Bueno Jimeno', dni: 'antonio.bueno.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 27, name: 'Alberto Velazquez Muñoz', dni: 'alberto.velazquez.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 28, name: 'Juan Jose Garcia Martinez', dni: 'juanj.garcia.m.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 29, name: 'Sergio Valdés Morales', dni: 'sergio.valdes.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 30, name: 'Jose Alfonso Panadero Estudillo', dni: 'josea.panadero.ext', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 31, name: 'Francisco Javier Pariente Budia', dni: '', department: 'Técnico N1', pin: '1234', is_active: 1 },
-    { id: 32, name: 'Mamiko Ito', dni: 'mamiko.ito.ext', department: 'Técnico CAU', pin: '1234', is_active: 1 },
-    { id: 33, name: 'Jorge Rodríguez Rivas', dni: 'jorge.rodriguez.r.ext', department: 'Técnico CAU', pin: '1234', is_active: 1 }
-  ];
+  return [];
 }
 function saveMockKeys() {
   localStorage.setItem('mock_keys', JSON.stringify(keys));
@@ -2079,3 +2408,106 @@ function downloadCsvBlob(content, filename) {
   a.download = filename;
   a.click();
 }
+
+/* ========================================================
+   BACKUP & MIGRATION (EXPORT / IMPORT)
+   ======================================================== */
+window.exportSystemBackup = function() {
+  if (hasBridge() && typeof window.AndroidBridge.exportBackupJson === 'function') {
+    const resStr = window.AndroidBridge.exportBackupJson();
+    try {
+      const res = JSON.parse(resStr);
+      showToast(res.message || 'Copia de seguridad exportada', !res.success);
+    } catch (e) {
+      showToast('Copia exportada con éxito');
+    }
+  } else {
+    const backupData = {
+      app: 'PanelLlaves',
+      version: 1,
+      timestamp: Date.now(),
+      date: new Date().toISOString(),
+      keys: keys,
+      workers: workers,
+      administrators: administrators
+    };
+    const jsonStr = JSON.stringify(backupData, null, 2);
+    downloadJsonBlob(jsonStr, `copia_panelllaves_${Date.now()}.json`);
+    showToast('Copia de seguridad JSON descargada');
+  }
+};
+
+function downloadJsonBlob(content, filename) {
+  const blob = new Blob([content], { type: 'application/json;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+}
+
+window.handleImportedBackupJson = async function(jsonString) {
+  if (!jsonString || typeof jsonString !== 'string') {
+    showToast('Archivo no válido o vacío', true);
+    return;
+  }
+  let data;
+  try {
+    data = JSON.parse(jsonString);
+  } catch (e) {
+    showToast('El archivo no tiene formato JSON válido', true);
+    return;
+  }
+
+  const kCount = (data.keys && Array.isArray(data.keys)) ? data.keys.length : 0;
+  const wCount = (data.workers && Array.isArray(data.workers)) ? data.workers.length : 0;
+  const aCount = (data.administrators && Array.isArray(data.administrators)) ? data.administrators.length : 0;
+
+  if (kCount === 0 && wCount === 0 && aCount === 0) {
+    showToast('El archivo no contiene llaves ni usuarios válidos para importar', true);
+    return;
+  }
+
+  const confirmed = await showConfirmDialog({
+    title: '¿Importar catálogo y usuarios?',
+    message: `Se han detectado:
+• ${kCount} llaves
+• ${wCount} compañeros
+• ${aCount} supervisores
+
+Se incorporarán al sistema sin alterar el historial. ¿Deseas continuar?`,
+    confirmText: 'Sí, importar datos',
+    cancelText: 'Cancelar'
+  });
+
+  if (!confirmed) return;
+
+  if (hasBridge() && typeof window.AndroidBridge.importBackupData === 'function') {
+    const resStr = window.AndroidBridge.importBackupData(jsonString);
+    try {
+      const res = JSON.parse(resStr);
+      showToast(res.message || 'Datos importados con éxito', !res.success);
+    } catch (e) {
+      showToast('Datos importados con éxito');
+    }
+  } else {
+    if (data.keys) {
+      keys = data.keys;
+      saveMockKeys();
+    }
+    if (data.workers) {
+      workers = data.workers;
+      localStorage.setItem('mock_workers', JSON.stringify(workers));
+    }
+    if (data.administrators) {
+      administrators = data.administrators;
+      localStorage.setItem('mock_admins', JSON.stringify(administrators));
+    }
+    showToast(`Importación completada: ${kCount} llaves y ${wCount + aCount} usuarios`);
+  }
+
+  loadAllData();
+  renderAdminKeys();
+  renderAdminWorkers();
+  renderAdminUsers();
+};

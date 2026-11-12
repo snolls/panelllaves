@@ -1,8 +1,8 @@
 1<?xml version="1.0" encoding="utf-8"?>
 2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
 3    package="com.antigravity.panelllaves"
-4    android:versionCode="1"
-5    android:versionName="1.0.0" >
+4    android:versionCode="6"
+5    android:versionName="1.0.6" >
 6
 7    <uses-sdk
 8        android:minSdkVersion="26"
@@ -26,144 +26,147 @@
 17-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:7:22-78
 18        android:maxSdkVersion="28" />
 18-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:7:79-105
-19
-20    <permission
-20-->[androidx.core:core:1.12.0] C:\Users\Alejandro\.gradle\caches\transforms-3\8f6e9f4ca69ac5774f863c2da99d52ee\transformed\core-1.12.0\AndroidManifest.xml:22:5-24:47
-21        android:name="com.antigravity.panelllaves.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-21-->[androidx.core:core:1.12.0] C:\Users\Alejandro\.gradle\caches\transforms-3\8f6e9f4ca69ac5774f863c2da99d52ee\transformed\core-1.12.0\AndroidManifest.xml:23:9-81
-22        android:protectionLevel="signature" />
-22-->[androidx.core:core:1.12.0] C:\Users\Alejandro\.gradle\caches\transforms-3\8f6e9f4ca69ac5774f863c2da99d52ee\transformed\core-1.12.0\AndroidManifest.xml:24:9-44
-23
-24    <uses-permission android:name="com.antigravity.panelllaves.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
-24-->[androidx.core:core:1.12.0] C:\Users\Alejandro\.gradle\caches\transforms-3\8f6e9f4ca69ac5774f863c2da99d52ee\transformed\core-1.12.0\AndroidManifest.xml:26:5-97
-24-->[androidx.core:core:1.12.0] C:\Users\Alejandro\.gradle\caches\transforms-3\8f6e9f4ca69ac5774f863c2da99d52ee\transformed\core-1.12.0\AndroidManifest.xml:26:22-94
-25
-26    <application
-26-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:9:5-41:19
-27        android:allowBackup="true"
-27-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:10:9-35
-28        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
-28-->[androidx.core:core:1.12.0] C:\Users\Alejandro\.gradle\caches\transforms-3\8f6e9f4ca69ac5774f863c2da99d52ee\transformed\core-1.12.0\AndroidManifest.xml:28:18-86
-29        android:extractNativeLibs="false"
-30        android:hardwareAccelerated="true"
-30-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:17:9-43
-31        android:icon="@mipmap/ic_launcher"
-31-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:11:9-43
-32        android:label="@string/app_name"
-32-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:12:9-41
-33        android:requestLegacyExternalStorage="true"
-33-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:16:9-52
-34        android:roundIcon="@mipmap/ic_launcher"
-34-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:13:9-48
-35        android:supportsRtl="true"
-35-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:14:9-35
-36        android:theme="@style/Theme.PanelLlaves" >
-36-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:15:9-49
-37        <activity
-37-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:19:9-29:20
-38            android:name="com.antigravity.panelllaves.MainActivity"
-38-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:20:13-41
-39            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
-39-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:22:13-87
-40            android:exported="true"
-40-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:21:13-36
-41            android:screenOrientation="unspecified"
-41-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:24:13-52
-42            android:windowSoftInputMode="adjustResize" >
-42-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:23:13-55
-43            <intent-filter>
-43-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:25:13-28:29
-44                <action android:name="android.intent.action.MAIN" />
-44-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:26:17-69
-44-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:26:25-66
-45
-46                <category android:name="android.intent.category.LAUNCHER" />
-46-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:27:17-77
-46-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:27:27-74
-47            </intent-filter>
-48        </activity>
-49
-50        <provider
-51            android:name="androidx.core.content.FileProvider"
-51-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:32:13-62
-52            android:authorities="com.antigravity.panelllaves.fileprovider"
-52-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:33:13-64
-53            android:exported="false"
-53-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:34:13-37
-54            android:grantUriPermissions="true" >
-54-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:35:13-47
-55            <meta-data
-55-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:36:13-38:54
-56                android:name="android.support.FILE_PROVIDER_PATHS"
-56-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:37:17-67
-57                android:resource="@xml/file_paths" />
-57-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:38:17-51
-58        </provider>
-59        <provider
-59-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Alejandro\.gradle\caches\transforms-3\4db699d37aeb53b95d33ff3db7cc3cca\transformed\emoji2-1.2.0\AndroidManifest.xml:24:9-32:20
-60            android:name="androidx.startup.InitializationProvider"
-60-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Alejandro\.gradle\caches\transforms-3\4db699d37aeb53b95d33ff3db7cc3cca\transformed\emoji2-1.2.0\AndroidManifest.xml:25:13-67
-61            android:authorities="com.antigravity.panelllaves.androidx-startup"
-61-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Alejandro\.gradle\caches\transforms-3\4db699d37aeb53b95d33ff3db7cc3cca\transformed\emoji2-1.2.0\AndroidManifest.xml:26:13-68
-62            android:exported="false" >
-62-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Alejandro\.gradle\caches\transforms-3\4db699d37aeb53b95d33ff3db7cc3cca\transformed\emoji2-1.2.0\AndroidManifest.xml:27:13-37
-63            <meta-data
-63-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Alejandro\.gradle\caches\transforms-3\4db699d37aeb53b95d33ff3db7cc3cca\transformed\emoji2-1.2.0\AndroidManifest.xml:29:13-31:52
-64                android:name="androidx.emoji2.text.EmojiCompatInitializer"
-64-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Alejandro\.gradle\caches\transforms-3\4db699d37aeb53b95d33ff3db7cc3cca\transformed\emoji2-1.2.0\AndroidManifest.xml:30:17-75
-65                android:value="androidx.startup" />
-65-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Alejandro\.gradle\caches\transforms-3\4db699d37aeb53b95d33ff3db7cc3cca\transformed\emoji2-1.2.0\AndroidManifest.xml:31:17-49
-66            <meta-data
-66-->[androidx.lifecycle:lifecycle-process:2.6.1] C:\Users\Alejandro\.gradle\caches\transforms-3\6a853b8e18009ae21a802547b22027ba\transformed\lifecycle-process-2.6.1\AndroidManifest.xml:29:13-31:52
-67                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
-67-->[androidx.lifecycle:lifecycle-process:2.6.1] C:\Users\Alejandro\.gradle\caches\transforms-3\6a853b8e18009ae21a802547b22027ba\transformed\lifecycle-process-2.6.1\AndroidManifest.xml:30:17-78
-68                android:value="androidx.startup" />
-68-->[androidx.lifecycle:lifecycle-process:2.6.1] C:\Users\Alejandro\.gradle\caches\transforms-3\6a853b8e18009ae21a802547b22027ba\transformed\lifecycle-process-2.6.1\AndroidManifest.xml:31:17-49
-69            <meta-data
-69-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:29:13-31:52
-70                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
-70-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:30:17-85
-71                android:value="androidx.startup" />
-71-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:31:17-49
-72        </provider>
-73
-74        <receiver
-74-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:34:9-52:20
-75            android:name="androidx.profileinstaller.ProfileInstallReceiver"
-75-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:35:13-76
-76            android:directBootAware="false"
-76-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:36:13-44
-77            android:enabled="true"
-77-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:37:13-35
-78            android:exported="true"
-78-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:38:13-36
-79            android:permission="android.permission.DUMP" >
-79-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:39:13-57
-80            <intent-filter>
-80-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:40:13-42:29
-81                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
-81-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:41:17-91
-81-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:41:25-88
-82            </intent-filter>
-83            <intent-filter>
-83-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:43:13-45:29
-84                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
-84-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:44:17-85
-84-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:44:25-82
-85            </intent-filter>
-86            <intent-filter>
-86-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:46:13-48:29
-87                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
-87-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:47:17-88
-87-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:47:25-85
-88            </intent-filter>
-89            <intent-filter>
-89-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:49:13-51:29
-90                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
-90-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:50:17-95
-90-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:50:25-92
-91            </intent-filter>
-92        </receiver>
-93    </application>
-94
-95</manifest>
+19    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+19-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:8:5-83
+19-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:8:22-80
+20
+21    <permission
+21-->[androidx.core:core:1.12.0] C:\Users\Alejandro\.gradle\caches\transforms-3\8f6e9f4ca69ac5774f863c2da99d52ee\transformed\core-1.12.0\AndroidManifest.xml:22:5-24:47
+22        android:name="com.antigravity.panelllaves.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+22-->[androidx.core:core:1.12.0] C:\Users\Alejandro\.gradle\caches\transforms-3\8f6e9f4ca69ac5774f863c2da99d52ee\transformed\core-1.12.0\AndroidManifest.xml:23:9-81
+23        android:protectionLevel="signature" />
+23-->[androidx.core:core:1.12.0] C:\Users\Alejandro\.gradle\caches\transforms-3\8f6e9f4ca69ac5774f863c2da99d52ee\transformed\core-1.12.0\AndroidManifest.xml:24:9-44
+24
+25    <uses-permission android:name="com.antigravity.panelllaves.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+25-->[androidx.core:core:1.12.0] C:\Users\Alejandro\.gradle\caches\transforms-3\8f6e9f4ca69ac5774f863c2da99d52ee\transformed\core-1.12.0\AndroidManifest.xml:26:5-97
+25-->[androidx.core:core:1.12.0] C:\Users\Alejandro\.gradle\caches\transforms-3\8f6e9f4ca69ac5774f863c2da99d52ee\transformed\core-1.12.0\AndroidManifest.xml:26:22-94
+26
+27    <application
+27-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:10:5-42:19
+28        android:allowBackup="true"
+28-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:11:9-35
+29        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+29-->[androidx.core:core:1.12.0] C:\Users\Alejandro\.gradle\caches\transforms-3\8f6e9f4ca69ac5774f863c2da99d52ee\transformed\core-1.12.0\AndroidManifest.xml:28:18-86
+30        android:extractNativeLibs="false"
+31        android:hardwareAccelerated="true"
+31-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:18:9-43
+32        android:icon="@mipmap/ic_launcher"
+32-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:12:9-43
+33        android:label="@string/app_name"
+33-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:13:9-41
+34        android:requestLegacyExternalStorage="true"
+34-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:17:9-52
+35        android:roundIcon="@mipmap/ic_launcher"
+35-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:14:9-48
+36        android:supportsRtl="true"
+36-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:15:9-35
+37        android:theme="@style/Theme.PanelLlaves" >
+37-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:16:9-49
+38        <activity
+38-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:20:9-30:20
+39            android:name="com.antigravity.panelllaves.MainActivity"
+39-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:21:13-41
+40            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+40-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:23:13-87
+41            android:exported="true"
+41-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:22:13-36
+42            android:screenOrientation="unspecified"
+42-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:25:13-52
+43            android:windowSoftInputMode="adjustResize" >
+43-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:24:13-55
+44            <intent-filter>
+44-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:26:13-29:29
+45                <action android:name="android.intent.action.MAIN" />
+45-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:27:17-69
+45-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:27:25-66
+46
+47                <category android:name="android.intent.category.LAUNCHER" />
+47-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:28:17-77
+47-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:28:27-74
+48            </intent-filter>
+49        </activity>
+50
+51        <provider
+52            android:name="androidx.core.content.FileProvider"
+52-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:33:13-62
+53            android:authorities="com.antigravity.panelllaves.fileprovider"
+53-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:34:13-64
+54            android:exported="false"
+54-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:35:13-37
+55            android:grantUriPermissions="true" >
+55-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:36:13-47
+56            <meta-data
+56-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:37:13-39:54
+57                android:name="android.support.FILE_PROVIDER_PATHS"
+57-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:38:17-67
+58                android:resource="@xml/file_paths" />
+58-->C:\Users\Alejandro\Antigravity\panelllaves\app\src\main\AndroidManifest.xml:39:17-51
+59        </provider>
+60        <provider
+60-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Alejandro\.gradle\caches\transforms-3\4db699d37aeb53b95d33ff3db7cc3cca\transformed\emoji2-1.2.0\AndroidManifest.xml:24:9-32:20
+61            android:name="androidx.startup.InitializationProvider"
+61-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Alejandro\.gradle\caches\transforms-3\4db699d37aeb53b95d33ff3db7cc3cca\transformed\emoji2-1.2.0\AndroidManifest.xml:25:13-67
+62            android:authorities="com.antigravity.panelllaves.androidx-startup"
+62-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Alejandro\.gradle\caches\transforms-3\4db699d37aeb53b95d33ff3db7cc3cca\transformed\emoji2-1.2.0\AndroidManifest.xml:26:13-68
+63            android:exported="false" >
+63-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Alejandro\.gradle\caches\transforms-3\4db699d37aeb53b95d33ff3db7cc3cca\transformed\emoji2-1.2.0\AndroidManifest.xml:27:13-37
+64            <meta-data
+64-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Alejandro\.gradle\caches\transforms-3\4db699d37aeb53b95d33ff3db7cc3cca\transformed\emoji2-1.2.0\AndroidManifest.xml:29:13-31:52
+65                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+65-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Alejandro\.gradle\caches\transforms-3\4db699d37aeb53b95d33ff3db7cc3cca\transformed\emoji2-1.2.0\AndroidManifest.xml:30:17-75
+66                android:value="androidx.startup" />
+66-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Alejandro\.gradle\caches\transforms-3\4db699d37aeb53b95d33ff3db7cc3cca\transformed\emoji2-1.2.0\AndroidManifest.xml:31:17-49
+67            <meta-data
+67-->[androidx.lifecycle:lifecycle-process:2.6.1] C:\Users\Alejandro\.gradle\caches\transforms-3\6a853b8e18009ae21a802547b22027ba\transformed\lifecycle-process-2.6.1\AndroidManifest.xml:29:13-31:52
+68                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+68-->[androidx.lifecycle:lifecycle-process:2.6.1] C:\Users\Alejandro\.gradle\caches\transforms-3\6a853b8e18009ae21a802547b22027ba\transformed\lifecycle-process-2.6.1\AndroidManifest.xml:30:17-78
+69                android:value="androidx.startup" />
+69-->[androidx.lifecycle:lifecycle-process:2.6.1] C:\Users\Alejandro\.gradle\caches\transforms-3\6a853b8e18009ae21a802547b22027ba\transformed\lifecycle-process-2.6.1\AndroidManifest.xml:31:17-49
+70            <meta-data
+70-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:29:13-31:52
+71                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+71-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:30:17-85
+72                android:value="androidx.startup" />
+72-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:31:17-49
+73        </provider>
+74
+75        <receiver
+75-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:34:9-52:20
+76            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+76-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:35:13-76
+77            android:directBootAware="false"
+77-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:36:13-44
+78            android:enabled="true"
+78-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:37:13-35
+79            android:exported="true"
+79-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:38:13-36
+80            android:permission="android.permission.DUMP" >
+80-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:39:13-57
+81            <intent-filter>
+81-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:40:13-42:29
+82                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+82-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:41:17-91
+82-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:41:25-88
+83            </intent-filter>
+84            <intent-filter>
+84-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:43:13-45:29
+85                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+85-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:44:17-85
+85-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:44:25-82
+86            </intent-filter>
+87            <intent-filter>
+87-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:46:13-48:29
+88                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+88-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:47:17-88
+88-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:47:25-85
+89            </intent-filter>
+90            <intent-filter>
+90-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:49:13-51:29
+91                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+91-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:50:17-95
+91-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\Alejandro\.gradle\caches\transforms-3\afec4888cd7306003b24265c0b81ca00\transformed\profileinstaller-1.3.0\AndroidManifest.xml:50:25-92
+92            </intent-filter>
+93        </receiver>
+94    </application>
+95
+96</manifest>

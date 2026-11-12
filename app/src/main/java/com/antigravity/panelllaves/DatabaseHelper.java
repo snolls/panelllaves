@@ -12,7 +12,7 @@ import org.json.JSONObject;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "key_control.db";
-    private static final int DATABASE_VERSION = 8;
+    private static final int DATABASE_VERSION = 12;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -78,16 +78,70 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "role TEXT DEFAULT 'Administrador', " +
                 "created_at INTEGER)");
 
-        // Seed real coordinators as administrators
-        insertInitialAdmin(db, "José Alejandro Perea García", "1234", "Jefe de Proyecto");
-        insertInitialAdmin(db, "Alejandro Pérez Soto", "1234", "Coordinador Soporte");
-        insertInitialAdmin(db, "Manuel Gonzalez Murcia", "1234", "Coordinador Soporte");
+        // Single administrator only
+        ensureSingleAdmin(db);
+    }
 
-        // Seed default keys
-        seedKeys(db);
+    public void ensureSingleAdmin(SQLiteDatabase db) {
+        // 1. Recover any existing custom PIN from settings or administrators table
+        String customPin = null;
+        try {
+            Cursor cSet = db.rawQuery("SELECT value FROM settings WHERE key = 'admin_pin'", null);
+            if (cSet != null && cSet.moveToFirst()) {
+                String val = cSet.getString(0);
+                if (val != null && val.trim().length() >= 4 && !"1234".equals(val.trim())) {
+                    customPin = val.trim();
+                }
+            }
+            if (cSet != null) cSet.close();
+        } catch (Exception ignored) {}
 
-        // Seed default workers
-        seedWorkers(db);
+        if (customPin == null) {
+            try {
+                // Check if any existing administrator has a custom PIN saved
+                Cursor cAdm = db.rawQuery("SELECT pin FROM administrators WHERE pin IS NOT NULL AND pin != '' AND pin != '1234' LIMIT 1", null);
+                if (cAdm != null && cAdm.moveToFirst()) {
+                    customPin = cAdm.getString(0).trim();
+                }
+                if (cAdm != null) cAdm.close();
+            } catch (Exception ignored) {}
+        }
+
+        String finalPin = (customPin != null && !customPin.isEmpty()) ? customPin : "1234";
+
+        // 2. Check if "Administrador" exists
+        Cursor c = db.rawQuery("SELECT id, pin FROM administrators WHERE name = 'Administrador'", null);
+        if (c != null && c.moveToFirst()) {
+            String existingPin = c.getString(1);
+            if (("1234".equals(existingPin) || existingPin == null) && customPin != null) {
+                ContentValues cv = new ContentValues();
+                cv.put("pin", customPin);
+                db.update("administrators", cv, "name = 'Administrador'", null);
+            }
+            c.close();
+        } else {
+            if (c != null) c.close();
+            ContentValues cv = new ContentValues();
+            cv.put("name", "Administrador");
+            cv.put("pin", finalPin);
+            cv.put("role", "Administrador Total");
+            cv.put("created_at", System.currentTimeMillis());
+            db.insert("administrators", null, cv);
+        }
+
+        // 3. Make sure settings table also reflects the final PIN
+        try {
+            Cursor cFinal = db.rawQuery("SELECT pin FROM administrators WHERE name = 'Administrador'", null);
+            if (cFinal != null && cFinal.moveToFirst()) {
+                String p = cFinal.getString(0);
+                if (p != null && !p.isEmpty()) {
+                    ContentValues sCv = new ContentValues();
+                    sCv.put("value", p);
+                    db.update("settings", sCv, "key = 'admin_pin'", null);
+                }
+            }
+            if (cFinal != null) cFinal.close();
+        } catch (Exception ignored) {}
     }
 
     public void insertInitialAdmin(SQLiteDatabase db, String name, String pin, String role) {
@@ -105,14 +159,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     private void seedKeys(SQLiteDatabase db) {
-        insertInitialKey(db, "CPD / Sala de Servidores", "LL-CPD-01", "Planta 0 - Sala Técnica", "IT / Servidores");
-        insertInitialKey(db, "Almacén Central / Stock", "LL-ALM-01", "Nave Principal - Muelle 2", "Almacén");
-        insertInitialKey(db, "CPD Telecomunicaciones", "LL-CPD-02", "Torre B - Planta 2", "IT / Servidores");
-        insertInitialKey(db, "Cuadro Eléctrico General", "LL-ELEC-01", "Sótano -1 Técnico", "Electricidad");
-        insertInitialKey(db, "Sala de Climatización", "LL-CLIM-01", "Azotea / Cubierta", "Mantenimiento");
-        insertInitialKey(db, "Archivo Confidencial", "LL-ARCH-01", "Edificio Central P1", "Administración");
-        insertInitialKey(db, "Furgoneta Empresa (0482-KRT)", "LL-VEH-01", "Parking Exterior Plaza 12", "Vehículos");
-        insertInitialKey(db, "Cuarto Limpieza y Químicos", "LL-LIMP-01", "Pasillo Lateral Servicios", "Servicios");
+        // Zero preloaded keys per user specification
     }
 
     private void insertInitialKey(SQLiteDatabase db, String name, String code, String loc, String cat) {
@@ -127,39 +174,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     private void seedWorkers(SQLiteDatabase db) {
-        insertInitialWorker(db, "José Alejandro Perea García", "alejandro.perea.ext", "Jefe de Proyecto");
-        insertInitialWorker(db, "Alejandro Pérez Soto", "alejandro.perez.soto.ext", "Coordinador Soporte");
-        insertInitialWorker(db, "Manuel Gonzalez Murcia", "manuel.gonzalez.murcia.ext", "Coordinador Soporte");
-        insertInitialWorker(db, "Antonio José Caba Romero", "antonio.caba.ext", "Técnico de Seguridad");
-        insertInitialWorker(db, "Andrés Galiano Sánchez", "andres.galiano.s.ext", "Técnico N2");
-        insertInitialWorker(db, "Juan Pedro Zapata Amador", "jpedro.zapata.ext", "Técnico N2");
-        insertInitialWorker(db, "Manuel Gil Navas", "manuel.gil.navas.ext", "Técnico N2");
-        insertInitialWorker(db, "Abraham Cartes Moya", "abraham.cartes.ext", "Técnico N2");
-        insertInitialWorker(db, "Sergio Marchal Tello", "sergio.marchal.tello.ext", "Técnico N2");
-        insertInitialWorker(db, "Francisco Ruedas Torvisco", "francisco.ruedas.torvisco.ext", "Técnico N2");
-        insertInitialWorker(db, "Pablo Alvarez Zambruno", "pablo.alvarez.z.ext", "Técnico N2");
-        insertInitialWorker(db, "Miguel Jorge Toledo Rengel", "miguel.toledo.rengel.ext", "Técnico N1");
-        insertInitialWorker(db, "Damián Ditaranto Davila", "damian.ditaranto.d.ext", "Técnico N1");
-        insertInitialWorker(db, "Enrique Velazquez Rubio", "enrique.velazquez.r.ext", "Técnico N1");
-        insertInitialWorker(db, "Alejandro Cuesta Gomez", "alejandro.cuesta.ext", "Técnico N1");
-        insertInitialWorker(db, "Juan Manuel Roman Mateo", "juanmanuel.roman.ext", "Técnico N1");
-        insertInitialWorker(db, "Rafael Ayuso Molina", "rafael.ayuso.m.ext", "Técnico N1");
-        insertInitialWorker(db, "Francisco de Borja Barrero Ramos", "francisco.barrero.ext", "Técnico N1");
-        insertInitialWorker(db, "Jose Lora Vela", "jose.lora.vela.ext", "Técnico N1");
-        insertInitialWorker(db, "Victoria Luisa Abril Gonzalez", "victorial.abril.ext", "Técnico N1");
-        insertInitialWorker(db, "Carlos Sanchez Rodriguez", "carlos.sanchez.ro.ext", "Técnico N1");
-        insertInitialWorker(db, "Daniel Gamboa Garcia", "daniel.gamboa.g.ext", "Técnico N1");
-        insertInitialWorker(db, "Claudia Cabello Vargas", "claudia.cabello.ext", "Técnico N1");
-        insertInitialWorker(db, "Antonio Gomez Camarena", "antonio.gomez.c.ext", "Técnico N1");
-        insertInitialWorker(db, "Pablo Escalante Sanchez", "pablo.escalante.s.ext", "Técnico N1");
-        insertInitialWorker(db, "Antonio Bueno Jimeno", "antonio.bueno.ext", "Técnico N1");
-        insertInitialWorker(db, "Alberto Velazquez Muñoz", "alberto.velazquez.ext", "Técnico N1");
-        insertInitialWorker(db, "Juan Jose Garcia Martinez", "juanj.garcia.m.ext", "Técnico N1");
-        insertInitialWorker(db, "Sergio Valdés Morales", "sergio.valdes.ext", "Técnico N1");
-        insertInitialWorker(db, "Jose Alfonso Panadero Estudillo", "josea.panadero.ext", "Técnico N1");
-        insertInitialWorker(db, "Francisco Javier Pariente Budia", "", "Técnico N1");
-        insertInitialWorker(db, "Mamiko Ito", "mamiko.ito.ext", "Técnico CAU");
-        insertInitialWorker(db, "Jorge Rodríguez Rivas", "jorge.rodriguez.r.ext", "Técnico CAU");
+        // No default sample workers per user specification
     }
 
     private void insertInitialWorker(SQLiteDatabase db, String name, String dni, String dept) {
@@ -233,7 +248,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (oldVersion < 6) {
             try {
                 Cursor cKeys = db.rawQuery("SELECT COUNT(*) FROM keys WHERE is_active = 1", null);
-                if (cKeys.moveToFirst() && cKeys.getInt(0) == 0) seedKeys(db);
+                // No key seeding
                 cKeys.close();
                 Cursor cWorkers = db.rawQuery("SELECT COUNT(*) FROM workers WHERE is_active = 1", null);
                 if (cWorkers.moveToFirst() && cWorkers.getInt(0) < 30) seedWorkers(db);
@@ -274,23 +289,23 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 }
 
                 // Ensure all 8 building keys exist
-                seedKeys(db);
+                // No key seeding
             } catch (Exception ignored) {}
         }
-        if (oldVersion < 8) {
+        if (oldVersion < 12) {
             syncDefaultData(db);
         }
     }
 
     public void syncDefaultData(SQLiteDatabase db) {
         try {
-            db.execSQL("DELETE FROM administrators WHERE name IN ('Administrador Principal', 'Roberto Sánchez')");
-            insertInitialAdmin(db, "José Alejandro Perea García", "1234", "Jefe de Proyecto");
-            insertInitialAdmin(db, "Alejandro Pérez Soto", "1234", "Coordinador Soporte");
-            insertInitialAdmin(db, "Manuel Gonzalez Murcia", "1234", "Coordinador Soporte");
-            seedWorkers(db);
-            seedKeys(db);
+            // Ensure single administrator exists without deleting any data
+            ensureSingleAdmin(db);
         } catch (Exception ignored) {}
+    }
+
+    private void seedDefaultMovements(SQLiteDatabase db) {
+        // No demo movements per user specification
     }
 
     // Helper: Cursor to JSON Array

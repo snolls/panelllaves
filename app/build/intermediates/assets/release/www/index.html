@@ -91,18 +91,27 @@
         <div class="toolbar-left">
           <div class="pill-filters" id="categoryFilters">
             <button class="pill-btn active" data-filter="ALL">
-              <span>Todas las llaves</span>
+              <span>Todo</span>
               <span class="pill-count" id="filterCountAll">0</span>
             </button>
             <button class="pill-btn pill-avail" data-filter="AVAILABLE">
               <span class="dot-sm green"></span>
-              <span>Disponibles ahora</span>
+              <span>Disponibles</span>
               <span class="pill-count" id="filterCountAvail">0</span>
             </button>
             <button class="pill-btn pill-used" data-filter="IN_USE">
               <span class="dot-sm amber"></span>
-              <span>En uso por compañeros</span>
+              <span>En uso</span>
               <span class="pill-count" id="filterCountUsed">0</span>
+            </button>
+            <button class="pill-btn" data-filter="KEYS_ONLY">
+              <span>🔑 Llaves</span>
+              <span class="pill-count" id="filterCountKeys">0</span>
+            </button>
+            <button class="pill-btn pill-storage" data-filter="STORAGE_ONLY">
+              <span class="dot-sm cyan"></span>
+              <span>💾 USB / Discos (Nevera)</span>
+              <span class="pill-count" id="filterCountStorage">0</span>
             </button>
           </div>
         </div>
@@ -120,7 +129,7 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="text" id="inputSearchKeys" placeholder="¿Qué llave buscas? (CPD, almacén, sala, código...)" autocomplete="off">
+            <input type="text" id="inputSearchKeys" placeholder="Buscar llave, pendrive, disco duro o código..." autocomplete="off">
             <button class="search-clear-btn" id="btnClearSearch" title="Limpiar">&times;</button>
           </div>
         </div>
@@ -274,19 +283,19 @@
           <div class="admin-subtabs">
             <button class="admin-tab-btn active" data-subtab="adminKeys">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="5"></circle><path d="m11.5 11.5 8.5 8.5v4h-4v-2h-2v-2l-2.5-2.5"></path></svg>
-              <span>Catálogo Llaves</span>
+              <span>Catálogo</span>
             </button>
             <button class="admin-tab-btn" data-subtab="adminWorkers">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-              <span>Compañeros Habituales</span>
+              <span>Compañeros</span>
             </button>
             <button class="admin-tab-btn" data-subtab="adminKiosk">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
-              <span>Ajustes Tablet</span>
+              <span>Ajustes</span>
             </button>
             <button class="admin-tab-btn" data-subtab="adminHistory">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"></path><circle cx="12" cy="12" r="9"></circle></svg>
-              <span>Auditoría Turnos</span>
+              <span>Auditoría</span>
             </button>
             <button class="admin-tab-btn" data-subtab="adminUsers">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
@@ -297,13 +306,13 @@
             <div class="admin-session-info" id="adminSessionBadge">
               <span class="session-avatar">👤</span>
               <div class="session-details">
-                <strong id="sessionAdminName">Supervisor</strong>
-                <span class="role-pill" id="sessionAdminRole">Administrador Total</span>
+                <strong id="sessionAdminName">Administrador</strong>
+                <span class="role-pill" id="sessionAdminRole">Admin Total</span>
               </div>
             </div>
-            <button class="btn-lock-exit" id="btnExitAdmin">
+            <button class="btn-lock-exit" id="btnExitAdmin" title="Cerrar sesión de administración">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-              <span>Cerrar Sesión</span>
+              <span>Salir</span>
             </button>
           </div>
         </div>
@@ -312,16 +321,15 @@
         <div class="admin-tab-content active" id="adminKeys">
           <div class="admin-section-header">
             <div>
-              <h3>Catálogo de Llaves del Edificio</h3>
-              <p>Organiza los accesos a salas técnicas, almacenes y oficinas</p>
+              <h3>Catálogo de Llaves, Pendrives y Discos Duros</h3>
+              <p>Organiza llaves de acceso y dispositivos USB / Discos Duros (Cajonera de la nevera)</p>
             </div>
-            <div style="display:flex; gap:10px; align-items:center;">
-              <button class="btn-tool btn-tool-primary" id="btnAdminExportKeysCsv" title="Exportar catálogo de llaves a CSV">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                <span>Exportar Llaves CSV</span>
-              </button>
+            <div class="admin-header-actions">
               <button class="btn-action-primary" id="btnOpenAddKey">
                 <span>+ Nueva Llave</span>
+              </button>
+              <button class="btn-action-primary" id="btnOpenAddStorage" style="background: linear-gradient(135deg, #06B6D4, #2563EB);">
+                <span>+ Nuevo Pendrive / Disco</span>
               </button>
             </div>
           </div>
@@ -375,17 +383,60 @@
             <div class="pin-change-layout">
               <div class="form-field">
                 <label>PIN Actual:</label>
-                <input type="password" inputmode="numeric" pattern="[0-9]*" class="friendly-input" id="inputCurrentPin" maxlength="8" placeholder="••••">
+                <input type="tel" inputmode="tel" pattern="[0-9]*" class="friendly-input pin-numeric-masked" id="inputCurrentPin" maxlength="8" placeholder="••••">
               </div>
               <div class="form-field">
                 <label>Nuevo PIN (mín. 4 dígitos):</label>
-                <input type="password" inputmode="numeric" pattern="[0-9]*" class="friendly-input" id="inputNewPin" maxlength="8" placeholder="••••">
+                <input type="tel" inputmode="tel" pattern="[0-9]*" class="friendly-input pin-numeric-masked" id="inputNewPin" maxlength="8" placeholder="••••">
               </div>
               <div class="form-field">
                 <label>Repetir Nuevo PIN:</label>
-                <input type="password" inputmode="numeric" pattern="[0-9]*" class="friendly-input" id="inputConfirmPin" maxlength="8" placeholder="••••">
+                <input type="tel" inputmode="tel" pattern="[0-9]*" class="friendly-input pin-numeric-masked" id="inputConfirmPin" maxlength="8" placeholder="••••">
               </div>
               <button class="btn-action-primary" id="btnSaveNewPin">Actualizar PIN</button>
+            </div>
+          </div>
+
+          <!-- ACTUALIZADOR DE APLICACIÓN -->
+          <div class="settings-card mt-3">
+            <h4 class="card-title">Actualizador de Aplicación (Sobrescribir sin borrar datos)</h4>
+            <div class="setting-switch-row" style="border-bottom: none; padding-bottom: 0;">
+              <div class="setting-text">
+                <strong>Instalar actualización de APK</strong>
+                <p>Sobrescribe la app manteniendo todas las llaves registradas, registros, firmas y claves sin tener que desinstalar.</p>
+                <div style="margin-top: 6px; font-size: 0.82rem; color: #38BDF8; font-weight: 700;" id="appVersionDisplay">Versión instalada: v1.0.6 (Build 6)</div>
+              </div>
+              <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                <button type="button" class="btn-action-primary" id="btnUpdateApp" style="background: linear-gradient(135deg, #10B981, #059669); white-space: nowrap; display: inline-flex; align-items: center;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;margin-right:6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  <span>Instalar APK (Descargas)</span>
+                </button>
+                <button type="button" class="btn-action-outline" id="btnPickApk" style="white-space: nowrap;" title="Examinar archivo APK en memoria interna o USB">
+                  <span>Examinar...</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- COPIA DE SEGURIDAD Y MIGRACIÓN (EXPORTAR / IMPORTAR) -->
+          <div class="settings-card mt-3">
+            <h4 class="card-title">Copia de Seguridad y Migración (Exportar / Importar)</h4>
+            <div class="setting-switch-row" style="border-bottom: none; padding-bottom: 0;">
+              <div class="setting-text">
+                <strong>Exportar o importar catálogo y usuarios</strong>
+                <p>Genera un archivo con todas las llaves, técnicos y supervisores para transferirlos fácilmente a otro dispositivo nuevo con la base de datos vacía.</p>
+              </div>
+              <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                <button type="button" class="btn-action-primary" id="btnExportBackup" style="background: linear-gradient(135deg, #0284C7, #0369A1); white-space: nowrap; display: inline-flex; align-items: center;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;margin-right:6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  <span>Exportar Copia (JSON)</span>
+                </button>
+                <button type="button" class="btn-action-outline" id="btnImportBackup" style="white-space: nowrap; display: inline-flex; align-items: center;" title="Importar copia de llaves y personal desde archivo .json">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;margin-right:6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                  <span>Importar a este equipo...</span>
+                </button>
+                <input type="file" id="fileImportBackupInput" accept=".json,application/json" style="display: none;">
+              </div>
             </div>
           </div>
         </div>
@@ -424,11 +475,7 @@
               <h3>Supervisores con Acceso</h3>
               <p>Compañeros autorizados a gestionar la tablet y cambiar configuraciones</p>
             </div>
-            <div style="display:flex; gap:10px; align-items:center;">
-              <button class="btn-tool btn-tool-primary" id="btnAdminExportAdminsCsv" title="Exportar supervisores y técnicos a CSV">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                <span>Exportar Supervisores CSV</span>
-              </button>
+            <div>
               <button class="btn-action-primary" id="btnOpenAddAdmin">
                 <span>+ Añadir Supervisor</span>
               </button>
@@ -476,7 +523,7 @@
             <div class="step-card">
               <label class="step-label">
                 <span class="step-number">1</span>
-                <span>¿Quién se lleva la llave hoy?</span>
+                <span id="borrowStep1Label">¿Quién se lleva la llave hoy?</span>
               </label>
               
               <!-- Buscador rápido para los 33 técnicos -->
@@ -500,7 +547,7 @@
                 </label>
                 <button type="button" class="btn-link-action" id="btnOpenChangePinBorrow">¿Cambiar PIN?</button>
               </div>
-              <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="friendly-input" id="borrowInputPin" placeholder="Introduce tu PIN (defecto: 1234)">
+              <input type="tel" inputmode="tel" pattern="[0-9]*" maxlength="8" class="friendly-input pin-numeric-masked" id="borrowInputPin" placeholder="••••">
             </div>
           </div>
 
@@ -519,7 +566,7 @@
                 <canvas id="canvasBorrowSignature" width="600" height="150"></canvas>
                 <div class="canvas-placeholder-text">Firma aquí con el dedo</div>
               </div>
-              <p class="disclaimer-text">Al firmar, confirmas que recibes la llave en buen estado y te comprometes a devolverla al panel al terminar tu tarea.</p>
+              <p class="disclaimer-text" id="borrowDisclaimerText">Al firmar, confirmas que recibes la llave en buen estado y te comprometes a devolverla al panel al terminar tu tarea.</p>
             </div>
           </div>
         </div>
@@ -529,7 +576,7 @@
         <button type="button" class="btn-dialog-cancel" id="btnCancelBorrow">Cancelar</button>
         <button type="button" class="btn-dialog-confirm-borrow" id="btnConfirmBorrow">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          <span>Confirmar y Llevarme la Llave</span>
+          <span id="btnConfirmBorrowText">Confirmar y Llevarme la Llave</span>
         </button>
       </div>
     </div>
@@ -547,7 +594,7 @@
             </svg>
           </div>
           <div>
-            <div class="modal-badge-return">REGISTRAR DEVOLUCIÓN EN PANEL</div>
+            <div class="modal-badge-return" id="returnModalBadge">REGISTRAR DEVOLUCIÓN EN PANEL</div>
             <h2 id="returnModalKeyName">CPD / Sala de Servidores</h2>
             <div class="modal-subtitle-row">
               <span class="code-badge" id="returnModalKeyCode">LL-CPD-01</span>
@@ -593,7 +640,7 @@
                 </label>
                 <button type="button" class="btn-link-action" id="btnOpenChangePinReturn">¿Cambiar PIN?</button>
               </div>
-              <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="friendly-input" id="returnInputPin" placeholder="Introduce tu PIN personal (defecto 1234)">
+              <input type="tel" inputmode="tel" pattern="[0-9]*" maxlength="8" class="friendly-input pin-numeric-masked" id="returnInputPin" placeholder="••••">
             </div>
           </div>
 
@@ -626,7 +673,7 @@
         <button type="button" class="btn-dialog-cancel" id="btnCancelReturn">Cancelar</button>
         <button type="button" class="btn-dialog-confirm-return" id="btnConfirmReturn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          <span>Confirmar Devolución en Panel</span>
+          <span id="btnConfirmReturnText">Confirmar Devolución en Panel</span>
         </button>
       </div>
     </div>
@@ -664,21 +711,23 @@
       <div class="modal-content-scroll">
         <input type="hidden" id="keyFormId" value="0">
         <div class="form-field">
-          <label>Nombre de la Llave o Sala:</label>
-          <input type="text" class="friendly-input" id="keyFormName" placeholder="Ej: CPD Secundario">
+          <label>Nombre de la Llave o Dispositivo:</label>
+          <input type="text" class="friendly-input" id="keyFormName" placeholder="Ej: CPD Secundario / Pendrive 64GB / HDD Backup">
         </div>
         <div class="form-field mt-2">
           <label>Código Identificador:</label>
-          <input type="text" class="friendly-input" id="keyFormCode" placeholder="Ej: LL-CPD-03">
+          <input type="text" class="friendly-input" id="keyFormCode" placeholder="Ej: LL-CPD-03 / USB-01 / HDD-01">
         </div>
         <div class="form-field mt-2">
           <label>Ubicación o Espacio:</label>
-          <input type="text" class="friendly-input" id="keyFormLoc" placeholder="Ej: Torre A - Planta 3">
+          <input type="text" class="friendly-input" id="keyFormLoc" placeholder="Ej: Torre A / Cajonera de la nevera">
         </div>
         <div class="form-field mt-2">
           <label>Categoría:</label>
           <select class="friendly-input" id="keyFormCat">
             <option value="IT / Servidores">IT / Servidores</option>
+            <option value="Pendrives / USB">Pendrives / USB (Cajonera Nevera)</option>
+            <option value="Discos Duros">Discos Duros (Cajonera Nevera)</option>
             <option value="Almacén">Almacén</option>
             <option value="Electricidad">Electricidad</option>
             <option value="Mantenimiento">Mantenimiento</option>
@@ -691,7 +740,7 @@
       </div>
       <div class="modal-bottom-actions">
         <button type="button" class="btn-dialog-cancel" id="btnCancelKeyForm">Cancelar</button>
-        <button type="button" class="btn-dialog-primary" id="btnSaveKeyForm">Guardar Llave</button>
+        <button type="button" class="btn-dialog-primary" id="btnSaveKeyForm">Guardar en Catálogo</button>
       </div>
     </div>
   </div>
@@ -733,6 +782,12 @@
       </div>
       <div class="modal-content-scroll">
         <div class="form-field">
+          <label>O seleccionar de compañeros habituales:</label>
+          <select id="adminUserSelectWorker" class="friendly-select" style="margin-bottom: 8px;">
+            <option value="">-- Elige un compañero o escribe su nombre abajo --</option>
+          </select>
+        </div>
+        <div class="form-field">
           <label>Nombre y Turno / Cargo *</label>
           <input type="text" class="friendly-input" id="adminUserName" placeholder="Ej: Roberto Sánchez (Turno Mañana)">
         </div>
@@ -740,16 +795,16 @@
           <label>Nivel de Permisos</label>
           <select id="adminUserRole" class="friendly-select">
             <option value="Administrador Total">Administrador Total (Control completo)</option>
-            <option value="Supervisor de Turno">Supervisor de Turno (Gestión de llaves y personal)</option>
+            <option value="Supervisor de Turno" selected>Supervisor de Turno (Gestión de llaves y personal)</option>
           </select>
         </div>
         <div class="form-field mt-2">
           <label>PIN de Acceso (mín. 4 dígitos) *</label>
-          <input type="password" inputmode="numeric" pattern="[0-9]*" class="friendly-input" id="adminUserPin" maxlength="8" placeholder="••••">
+          <input type="tel" inputmode="tel" pattern="[0-9]*" class="friendly-input pin-numeric-masked" id="adminUserPin" maxlength="8" placeholder="••••">
         </div>
         <div class="form-field mt-2">
           <label>Confirmar PIN *</label>
-          <input type="password" inputmode="numeric" pattern="[0-9]*" class="friendly-input" id="adminUserPinConfirm" maxlength="8" placeholder="••••">
+          <input type="tel" inputmode="tel" pattern="[0-9]*" class="friendly-input pin-numeric-masked" id="adminUserPinConfirm" maxlength="8" placeholder="••••">
         </div>
       </div>
       <div class="modal-bottom-actions">
@@ -791,17 +846,17 @@
 
         <div class="form-field mt-2" id="groupChangePinCurrent">
           <label>PIN Actual (por defecto 1234):</label>
-          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="friendly-input" id="changePinCurrent" placeholder="Introduce tu PIN actual">
+          <input type="tel" inputmode="tel" pattern="[0-9]*" maxlength="8" class="friendly-input pin-numeric-masked" id="changePinCurrent" placeholder="PIN actual (defecto 1234)">
         </div>
 
         <div class="form-field mt-2">
           <label>Nuevo Código PIN (mín. 4 dígitos):</label>
-          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="friendly-input" id="changePinNew" placeholder="Introduce tu nuevo PIN">
+          <input type="tel" inputmode="tel" pattern="[0-9]*" maxlength="8" class="friendly-input pin-numeric-masked" id="changePinNew" placeholder="Nuevo PIN (mín. 4 dígitos)">
         </div>
 
         <div class="form-field mt-2">
           <label>Confirmar Nuevo PIN:</label>
-          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="friendly-input" id="changePinConfirm" placeholder="Repite tu nuevo PIN">
+          <input type="tel" inputmode="tel" pattern="[0-9]*" maxlength="8" class="friendly-input pin-numeric-masked" id="changePinConfirm" placeholder="Confirmar nuevo PIN">
         </div>
       </div>
 
